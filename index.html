@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The games in play</title>
+<script>if (/[?&]stream=1(&|$)/.test(location.search)) document.documentElement.className = "stream";</script>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c313a; --text:#e6e3da; --dim:#9a968b; --met:#7fc97f; --work:#e0b85a; --lost:#d9735f; --hold:#7fa8d9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header span { color:var(--dim); font-size:13px; }
+  main { padding:14px 16px 40px; max-width:1500px; margin:0 auto; }
+  .watch { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+  .left { flex:1 1 560px; min-width:300px; display:flex; flex-direction:column; gap:10px; }
+  .screen { background:#000; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .screen img { display:block; width:100%; image-rendering:pixelated; aspect-ratio:4/3; background:#000; }
+  .screen .bar { display:flex; gap:8px; align-items:center; padding:6px 10px; background:var(--panel); font-size:13px; color:var(--dim); }
+  .screen button, .screen select { background:#262a32; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:4px 9px; font:inherit; font-size:13px; }
+  .side { flex:1 1 320px; min-width:280px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  summary { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 8px; font-weight:600; cursor:pointer; }
+  details:not([open]) > summary { margin-bottom:0; }
+  .screen summary { padding:6px 10px 0; background:var(--panel); margin:0; } .screen details[open] > summary { padding-bottom:6px; }
+  .met { color:var(--met); } .work { color:var(--work); } .lost { color:var(--lost); } .hold { color:var(--hold); }
+  .says { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-size:13.5px; color:#cfcbbf; }
+  .says p { margin:4px 0; } .says b { color:var(--dim); font-weight:600; }
+  section { margin-top:20px; }
+  table { border-collapse:collapse; width:100%; max-width:820px; background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+  th, td { text-align:left; padding:6px 10px; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  th { color:var(--dim); font-weight:600; font-size:13px; border-top:0; }
+  td.n, th.n { text-align:right; }
+  .fixes p { margin:2px 0 6px; font-size:13.5px; } .fixes b { color:var(--work); font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table.games { max-width:none; width:auto; min-width:min(100%, 640px); font-size:13px; }
+  table.games th, table.games td { padding:4px 10px; white-space:nowrap; }
+  tr.game { cursor:pointer; } tr.game.on td { background:#2a2f38; }
+  td.dim { color:var(--dim); } td.score { color:var(--work); }
+  td.dots { letter-spacing:3px; font-size:15px; }
+  table.games td.gl { white-space:normal; min-width:8em; max-width:16em; }
+  table.games td.er { max-width:26em; overflow:hidden; text-overflow:ellipsis; color:var(--dim); }
+  table.brk { max-width:none; width:100%; border:0; border-radius:0; background:none; font-size:13.5px; margin-bottom:12px; }
+  table.brk td { padding:5px 4px; vertical-align:baseline; white-space:normal; }
+  table.brk tr:first-child td { border-top:0; }
+  table.brk tr.grp td { color:var(--dim); font-weight:600; font-size:13px; padding-top:10px; }
+  table.brk td.mk { width:1.5em; text-align:center; font-weight:700; }
+  table.brk td.pt { text-align:right; white-space:nowrap; }
+  table.brk .sub { font-size:12px; color:var(--dim); margin-top:2px; overflow-wrap:anywhere; }
+  table.brk tr.tot td { font-weight:600; color:var(--work); }
+  #startline { font-size:13.5px; margin:0 4px 12px; }
+  #startline .sub { font-size:12px; color:var(--dim); margin-top:2px; overflow-wrap:anywhere; }
+  @media (max-width: 640px) {
+    main { padding:14px 8px 40px; }
+    table.games { font-size:12px; min-width:0; width:100%; }
+    table.games th, table.games td { padding:4px 3px; }
+    table.games td.fx { white-space:normal; }
+    td.dots { letter-spacing:0; font-size:13px; }
+    table.brk { font-size:13px; }
+    table.brk td { padding:4px 3px; }
+  }
+  .spells summary { margin-top:2px; }
+  .spells p { overflow-wrap:anywhere; }
+  /* UNDER THE PICTURE (his word of 8 December 2026): one line, then Torin's sheet, then our towns */
+  #target .tline { display:flex; gap:10px; margin:3px 0; font-size:14px; } #target .lab { width:80px; color:var(--dim); flex:none; }
+  #keyline .res { display:inline-flex; align-items:center; gap:4px; } #keyline .res img { width:14px; height:auto; }
+  .keyline { display:flex; flex-wrap:wrap; gap:4px 22px; padding:8px 12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  .keyline b { color:var(--dim); font-weight:600; margin-right:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
+  .panel p.dim { color:var(--dim); font-size:13.5px; margin:4px 0; }
+  .pix { image-rendering:pixelated; image-rendering:crisp-edges; }
+  .hhead { display:flex; gap:12px; align-items:flex-start; }
+  .hport { width:64px; height:64px; flex:none; border:1px solid var(--line); border-radius:4px; }
+  .hname { flex:1; min-width:0; } .hname .name { display:block; font-weight:600; font-size:16px; margin-bottom:2px; }
+  .hgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 16px; margin:10px 0 2px; }
+  .hrow { display:flex; align-items:center; flex-wrap:wrap; gap:2px 6px; margin:4px 0; font-size:14px; } .hrow b { color:#fff; }
+  .hrow .lab { width:52px; color:var(--dim); font-size:13px; }
+  .hrow .icons { flex-basis:100%; line-height:0; } .hrow.top .icons { flex-basis:auto; }
+  .hrow .icons .g5 { display:inline-block; white-space:nowrap; margin:0 5px 2px 0; }
+  .sticon { width:18px; height:16px; margin:0 1px 1px 0; } .sticon.lost { opacity:.25; filter:grayscale(1); }
+  .res1, .res10 { height:14px; width:auto; margin-right:1px; }
+  .hab { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:14px; color:var(--work); }
+  .hab img { width:28px; height:28px; flex:none; } .hab.spell { color:#cdbdf0; } .hab.item { color:var(--text); }
+  .hab .sub { display:block; font-size:12px; color:var(--dim); }
+  .hcard + .hcard { border-top:1px solid #333a44; margin-top:12px; padding-top:12px; }
+  .hitems { display:flex; flex-wrap:nowrap; gap:4px 14px; margin:8px 0 2px; } .hitems .hab { margin:2px 0; flex:1 1 0; min-width:0; align-items:flex-start; }
+  .hsec { margin:8px 0 2px; } .hsec h4 { margin:0 0 2px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+  .hsec .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:2px 12px; } .hsec .chips .hab { margin:2px 0; min-width:0; }
+  .hsec.purple h4, .hsec.purple .hab { color:#cdbdf0; } .hsec.red h4, .hsec.red .hab { color:#f0a58f; } .hsec.yellow h4, .hsec.yellow .hab { color:#f0d27a; }
+  .hparts { color:var(--dim); font-size:12px; margin-top:1px; }
+  table.towns { max-width:none; width:100%; border:0; border-radius:0; background:none; font-size:13.5px; }
+  table.towns th, table.towns td { padding:5px 6px; vertical-align:top; }
+  table.towns tr:first-child th { border-top:0; }
+  table.towns .sub { font-size:12px; color:var(--dim); white-space:nowrap; }
+  table.towns td.n { text-align:right; white-space:nowrap; }
+  table.towns td.gar { white-space:nowrap; } table.towns td.gar .sub { white-space:normal; min-width:9em; max-width:16em; }
+  .townic { width:40px; height:auto; display:block; }
+  /* THE MIRROR (his word of 8 December 2026): the rivals met, the gem and the treaty on the left, the rest beside it */
+  #mirror { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px 16px; }
+  .mcard { display:flex; gap:10px; align-items:flex-start; }
+  .mface { flex:none; display:flex; flex-direction:column; align-items:center; gap:3px; width:64px; }
+  .mgem { width:62px; height:auto; } .mres { display:inline-flex; align-items:center; gap:3px; font-size:12px; } .mres img { width:12px; height:auto; } .mcard.gone .mgem { filter:grayscale(1); opacity:.55; }
+  .mcard.atwar .mgem { filter:drop-shadow(0 0 4px var(--lost)); }
+  .mtreaty { width:18px; height:auto; }
+  .mbody { flex:1; min-width:0; font-size:13.5px; } .mbody .name { display:block; font-weight:600; font-size:15px; }
+  .mbody .lab { color:var(--dim); } .mbody .war { color:var(--lost); font-weight:600; }
+  .mshelf { display:flex; flex-wrap:wrap; margin:3px 0 2px; line-height:0; } .mbook { width:9px; height:21px; }
+  #mirror > p.dim { grid-column:1 / -1; }
+  @media (max-width: 640px) {
+    .hgrid { grid-template-columns:1fr; }
+    table.towns { font-size:12.5px; } table.towns th, table.towns td { padding:4px 3px; }
+    .townic { width:28px; }
+  }
+  /* THE STREAM VIEW (STREAMVIEW, 10 December 2026; the layout STREAMLAYOUT, his word of 13:34): ?stream=1&lane=NN. Exactly 1920 by 1080, no
+     scroll bars. x 0 to 1280, y 0 to 800: solid black, left empty for the program that lays the game's picture there. y 800 to 870: the bar
+     (title, turn, fame, casting). y 870 to 1080: the wizards across, ours at the left in its own section, the rivals beside it.
+     x 1280 to 1920 (640 wide): Torin, the towns, the Info pictures. */
+  html.stream, html.stream body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#000; }
+  html.stream header, html.stream main { display:none; }
+  #stream { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; background:#000; }
+  .streamstatus { position:absolute; left:0; top:800px; width:1280px; height:70px; display:flex; align-items:center; gap:0 16px; padding:0 22px; background:#14161a; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:26px; line-height:1; white-space:nowrap; overflow:hidden; }
+  /* (PAGELOOK, his words of 11 December 2026: "MoM Autopilot - Turn x" one phrase at the bar's one size in the title's yellow; no fame
+     here; the casting a little smaller; at the far right the game time in place of the clock, the build before it) */
+  .streamstatus b { font-weight:600; } .streamstatus .dimc { color:var(--dim); } .streamstatus .played { margin-left:auto; flex:none; font-size:22px; font-variant-numeric:tabular-nums; color:var(--dim); }
+  .streamstatus .played[hidden] { display:none; }
+  .streamstatus .ttl { color:var(--work); flex:none; font-size:30px; }      /* (BIGTEXT: 30 px) */
+  /* (PAGELOOK round 2, his words of 11 December 2026: "Remove Casting from the line under the game window"; "Is it possible to calculate a
+     win probability? If so, put it in the center of the bar": between the title and the build, smaller than the title, shrinking first) */
+  .streamstatus .chance { flex:1 1 0; min-width:0; text-align:center; font-size:30px; line-height:1.3; color:var(--text); overflow:hidden; }
+  .streamstatus .chance.small { font-size:15px; }
+  /* (NARRATOR, step a, 13 December 2026: the narrator's sentence of the moment, in the bar's left part (x 0 to 900, y 800 to 870), under the
+     game's picture and left of the build and date; the server chooses the sentence from the clock; none: no box at all) */
+  .streamcaption { position:absolute; left:0; top:800px; width:900px; height:70px; box-sizing:border-box; padding:0 22px; display:flex; align-items:center; background:rgba(8,9,12,.93); color:#f3efe3; font-family:Georgia, "Times New Roman", serif; font-size:30px; line-height:1.12; overflow:hidden; z-index:5; }
+  /* (GOLDWORDS, his words of 17 December 2026: "reuse the font from the title screen in the narrated events", "I want the yellow font": the game's own
+     title letters (FONTS.LBX, its 16 row font, made into a font by runs\\scratch_cand10\\font\\make_font.py) in the title screen's gold, each line shaded from
+     light to dark as the game shades them) */
+  /* (TALKWORDS, his words of 17 December 2026: "Try the font from The wizard conversation dialogues instead in the narration events": the letters the rival
+     wizards speak in (FONTS.LBX, its 10 row font; runs\\scratch_cand10\\font\\make_talk.py), in the same gold) */
+  @font-face { font-family:"MoMTalk"; src:url("font/momtalk.ttf") format("truetype"); font-display:block; }
+  .streamcaption { font-family:"MoMTalk", Georgia, "Times New Roman", serif; line-height:.94; padding:0 16px 0 22px; }
+  .streamcaption > div { filter:drop-shadow(0 2px 0 #2c1a02); }
+  .streamcaption > div > span { color:#f7bd3a; background:linear-gradient(#ffe68a 18%, #f8bf3c 52%, #d88f14 88%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .streamcaption.head > div > span { background:linear-gradient(#fff6c4 18%, #ffd24a 52%, #f0a21c 88%); -webkit-background-clip:text; background-clip:text; }
+  .streamcaption[hidden] { display:none; }
+  .streamcaption.head { justify-content:center; text-align:center; color:#e8c66a; white-space:nowrap; }      /* (GOLDWORDS: no capitals only: these letters cannot be read so) */
+  /* (CLOSECARD, 13 December 2026; its place by his review of the same day: the program that lays the game's picture over x 0 to 1280, y 0 to 800
+     would hide a card drawn there, so the closing card of a game that ended without a win is the whole band UNDER the game's picture, x 0 to
+     1280, y 800 to 1080: it covers the bar and the wizards' strip while it shows (above them: z-index 6; no mouse), a dark panel
+     (rgba(8,9,12,1): opaque, so the bar's own title does not show through) with light serif letters like the caption strip: the title of about 40 px (38) on one line, up to four lines of about 24 px
+     under it, each cut with an ellipsis rather than overflowing; nothing of it above y 800 or right of x 1280 (no shadow, nothing outside the
+     band); the game's last screen stays above it; the caption strip stays hidden while it shows; hidden unless the server's answer says show) */
+  .streamcardwrap { position:absolute; left:0; top:800px; width:1280px; height:280px; box-sizing:border-box; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(8,9,12,1); z-index:6; pointer-events:none; }
+  .streamcardwrap[hidden] { display:none; }
+  .streamcard { box-sizing:border-box; width:100%; max-height:280px; padding:0 56px; text-align:center; overflow:hidden; background:rgba(8,9,12,1); color:#f3efe3; font-family:Georgia, "Times New Roman", serif; }
+  .streamcard .ctitle { font-size:38px; line-height:1.2; margin:0 0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .streamcard .cline { font-size:24px; line-height:1.3; margin:4px 0 0; color:#e3dcc8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .streamstatus .build { margin-left:auto; flex:none; font-size:16px; color:var(--dim); } .streamstatus .build[hidden] { display:none; }
+  .streamstatus .build:not([hidden]) + .played { margin-left:0; }
+  /* (his words of 17 December 2026: the build, the win rate and the game time in half the room they had, at the right: three short lines) */
+  .streamstatus { padding-right:12px; } .binfo { margin-left:auto; flex:none; max-width:265px; display:flex; flex-direction:column; align-items:flex-end; gap:0; text-align:right; }
+  .binfo .build, .binfo .played { margin-left:0 !important; font-size:15px !important; line-height:20px; white-space:pre-line; color:var(--dim); }
+  /* THE WIZARD CARDS (WIZCARDS, his word of 10 December 2026, 14:0x): no headings; ours at the left, a line, then the rivals; each card: the gem
+     with gold and mana under it, the name, relations and treaties (or the state of a defeated or banished wizard), the book spines; under that
+     the global spells in two columns and the heroes, a small picture each with the class beside it. Five cards of 240 px across the 1280. */
+  .streamstrip { position:absolute; left:0; top:870px; width:1280px; height:210px; overflow:hidden; background:var(--bg); display:flex; align-items:stretch; gap:0 8px; padding:4px 8px; }
+  .streamstrip .streamsep { flex:none; width:2px; margin:0 4px; background:var(--work); opacity:.7; }
+  .streamstrip #ourcard { flex:none; display:flex; } .streamstrip #mirror { flex:1 1 0; min-width:0; display:flex; flex-wrap:nowrap; gap:0 8px; } .streamstrip #mirror > p.dim { font-size:16px; align-self:center; }
+  .scard { flex:none; width:240px; height:202px; box-sizing:border-box; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 6px; overflow:hidden; display:flex; flex-direction:column; gap:4px 0; }
+  .scard .stop { display:flex; gap:6px; align-items:flex-start; height:86px; flex:none; }
+  .scard .mface { flex:none; width:82px; display:flex; flex-direction:column; align-items:center; gap:2px; } .scard .mgem { width:82px; height:86px; image-rendering:pixelated; }      /* (BIGFACE, his words of 16 December 2026: "enlarge the mirror portraits": the game's picture, 41 x 43, twice as large; the stream program lays Merlin's moving lips on this very place: x 15, y 879) */
+  /* (ONEFACE, his words of 17 December 2026, 20:19: "just resize the portraits to be the size that ssra and lo pan are currently. Cram the gold and
+     mana under the treaties section and leave room for all 6 heroes": a large card (.big: every rival's; ours once the stream program can lay the
+     moving mouth on the large picture) shows the game's picture three times its size, 123 x 129, at the same corner as before; beside it the name,
+     the books, the relations and treaties (ours: the fame, the casting, the nodes) and LAST one line of gold and mana with the game's small coin
+     and crystal; under it three rows of heroes, 20 px each, so that six fit: 4 + 129 + 1 + (1 + 2 + 3 x 20 + 2) + 1 = 200, the card's inside) */
+  .scard.big { padding:4px 4px 1px 6px; gap:1px 0; }
+  .scard.big .stop, .scard.big.ours .stop { height:129px; min-height:0; gap:4px; }      /* (not cut at its edge: a rival at war has a red glow round the picture) */ .scard.big .mface { width:123px; } .scard.big .mgem { width:123px; height:129px; }
+  .scard.big .mbody { height:129px; overflow:hidden; } .scard.big .nrow { flex-wrap:wrap; gap:0 6px; } .scard.big .mshelf { margin-top:2px; } .scard.big .mbook { width:7px; }
+  .scard.big .scast { max-height:32px; margin-top:0; } .scard.big .snodes .lm { display:none; } .scard.big.nonodes .snodes { display:none; } .scard.big.nonodes .scast { max-height:48px; }
+  .scard.big .mpurse { justify-content:flex-start; gap:0 6px; height:16px; margin-top:0; white-space:nowrap; } .scard.big .mres { gap:2px; }
+  .scard.big .mres .sgold, .scard.big .mres .smana { width:14px; height:14px; } .scard.big.tiny .mpurse { gap:0 4px; } .scard.big.tiny .mres .sgold, .scard.big.tiny .mres .smana { width:7px; height:7px; }
+  .scard.big .sheroes { padding-top:2px; } .scard.big .hero { height:20px; } .scard.big .hero img { width:20px; height:20px; }
+  .scard.gone .mgem { filter:grayscale(1); opacity:.55; } .scard.atwar .mgem { filter:drop-shadow(0 0 4px var(--lost)); }
+  .scard .mpurse { flex:none; display:flex; justify-content:center; gap:0 12px; height:16px; } .scard .mres { display:inline-flex; align-items:center; gap:3px; font-size:14px; line-height:16px; } .scard .mres img { image-rendering:pixelated; } .scard .mres .pgold { width:54px; height:16px; } .scard .mres .pmana { width:62px; height:10px; }
+  .scard .mbody { flex:1 1 0; min-width:0; font-size:14px; line-height:17px; } .scard .name { display:block; font-weight:600; font-size:18px; line-height:21px; white-space:nowrap; overflow:hidden; }
+  .scard .lab { color:var(--dim); } .scard .war { color:var(--lost); font-weight:600; } .scard .state { color:var(--lost); font-weight:600; }
+  .scard .mshelf { display:flex; flex-wrap:wrap; margin:4px 0 0; line-height:0; }
+  /* (PAGELOOK round 3, his words of 11 December 2026: "put a natural separation between each section, gold is a little close to the
+     portrait": the gold and mana further under the gem; the relations and treaties a block under the name; the casting and the heroes
+     each under a faint line) */
+  .scard .srel { margin-top:4px; }
+  .scard .streaty { width:24px; height:22px; vertical-align:middle; margin-left:6px; image-rendering:pixelated; }      /* (TREATYICON: the game's 12 x 11 picture, twice its size) */ .scard .mbook { width:8px; height:19px; }
+  /* (PAGELOOK: our card: the fame icon right of the name, then the number; where the global spells stood, our casting) */
+  .scard .nrow { display:flex; align-items:center; gap:6px; min-width:0; } .scard .nrow .name { flex:0 1 auto; min-width:0; text-overflow:ellipsis; }
+  .scard .sfame { flex:none; display:inline-flex; align-items:center; gap:3px; font-size:16px; line-height:20px; font-weight:600; } .scard .sfame img { width:18px; height:18px; }
+  .scard .scast { max-height:32px; margin-top:4px; font-size:13px; line-height:16px; color:#cdbdf0; overflow:hidden; } .scard .scast .lab { color:var(--dim); }
+  .scard.ours .stop { height:auto; min-height:86px; }      /* (round 5: our top section holds the casting and the nodes too) */
+  .scard .scast.small { font-size:11px; }
+  .scard.tight { gap:2px 0; } .scard.tight .sheroes { padding-top:2px; } .scard.tight .snodes { margin-top:-2px; }
+  .scard.tight .snodes, .scard.tight .scast { margin-top:0; }
+  .scard.ours:not(.big):not(.tight) .snodes { margin-top:4px; }      /* (MIRRORCAST: the casting left our card; the nodes line keeps its 4 px under the books) */
+  /* (PAGELOOK round 4, his words of 11 December 2026: "Actually put the nodes under Casting in my mirror section": its own line right under
+     the casting, in the casting's type and colours) */
+  .scard .snodes { flex:none; margin-top:0; font-size:13px; line-height:16px; color:#cdbdf0; white-space:nowrap; } .scard .snodes .lab { color:var(--dim); }
+  .scard .sheroes { display:grid; grid-template-columns:1fr 1fr; gap:1px 4px; flex:none; align-content:start; border-top:1px solid rgba(255,255,255,.10); padding-top:4px; }
+  .scard .sheroes:empty { display:none; }
+  .scard .hero { display:flex; align-items:center; gap:4px; height:24px; min-width:0; } .scard .hero img { width:24px; height:24px; flex:none; image-rendering:pixelated; }
+  .scard .hclass { font-size:13px; line-height:14px; white-space:nowrap; overflow:hidden; color:var(--text); }
+  .streamright { position:absolute; left:1280px; top:0; width:640px; height:1080px; overflow:hidden; background:var(--bg); border-left:1px solid var(--line); padding:6px 8px; box-sizing:border-box; display:flex; flex-direction:column; }
+  .streamright > * { flex:none; }
+  /* (PAGELOOK round 5, his words of 11 December 2026, 23:40: "pin the rotating screen to the bottom right. immediately above that, put a
+     section called Win Probability": the rotating screen (its heading in it) at a fixed place and size at the column's foot, whatever
+     stands above; hidden it keeps its place; the Win Probability stands on it, growing upwards) */
+  .streamright > .sinfo { position:absolute; left:8px; right:8px; bottom:6px; height:426px; display:flex; flex-direction:column; }
+  .streamright > .sinfo[hidden] { visibility:hidden; }
+  .streamright > .swin { flex:none; }      /* (at the top, above Torin) */
+  /* (BIGTURN, his words of 17 December 2026, 10:12: "The win probability is way too prominent. Shrink that whole section and make that font smaller. The
+     biggest font should be the turn. You can put that in the classic yellow title screen font": the turn in the title screen's letters (GOLDWORDS' font) and gold,
+     the win chance small beside it; "Below that I want it to have a line where it shows what is casting and what is being researched. Put that in the
+     spell book font": the letters of the spell book's pages (FONTS.LBX, font 4: the same letters the rival wizards speak in, MoMTalk)) */
+  .swinbox .wtop { display:flex; align-items:center; justify-content:space-between; gap:0 14px; }
+  .sturn { flex:none; line-height:0; }     /* (PIXTURN: the turn and its date are drawn on a canvas in the game's own dots, whole multiples only) */
+  .sturn canvas { display:block; image-rendering:pixelated; }
+  /* (QUICKBATTLEODDS: at the game picture's upper left as far in as the turn stands in the right column (18 px, 13 px); on black, the page's own ground there) */
+  .sodds { position:absolute; left:18px; top:13px; z-index:6; line-height:0; background:#000; } .sodds[hidden] { display:none; } .sodds canvas { display:block; image-rendering:pixelated; }
+  .swinbox .wtext { flex:0 1 auto; min-width:0; text-align:right; }
+  .swinbox .wl { font-size:16px; line-height:20px; color:var(--text); }
+  .swinbox .wb { font-size:14px; line-height:18px; color:var(--dim); }
+  .swinbox .wspell { font-family:"MoMTalk", Georgia, serif; font-size:26px; line-height:28px; margin-top:4px; white-space:nowrap; overflow:hidden; color:#f3e3bd; }
+  /* (RESEARCHRIGHT, his words of 17 December 2026, 19:2x: "remove the hyphen and capitalize researching so its own little section and justify it to
+     the right": the casting at the left end of the line, the researching at the right end) */
+  .swinbox .wspell { display:flex; gap:0 16px; } .swinbox .wspell .wsc { flex:none; } .swinbox .wspell .wsr { flex:none; margin-left:auto; }
+  .swinbox .wspell i { font-style:normal; color:#b99b63; }
+  .swinbox .wspell[hidden] { display:none; }
+  /* (SPELLBARS, his words of 18 December 2026, 21:40: "below Casting and Researching ... a thin lore-friendly progress bar for each (each half of the
+     screen)": two halves under the line, the Casting line's gap between them; each a bronze frame round a dark inlay, as the game's own frames, filled in the
+     spell's realm colour with a bright top edge) */
+  .swinbox .wbars { display:flex; justify-content:space-between; gap:0 16px; margin-top:4px; }
+  .swinbox .wbars[hidden] { display:none; }
+  .swinbox .wspell.two + .wbars { flex-direction:column; gap:3px; } .swinbox .wspell.two + .wbars .wbar { flex:0 0 auto; width:100%; }      /* (the review: Researching on its own line, the bars stacked too) */
+  .swinbox .wbars .wbar { flex:0 0 calc(50% - 8px); height:6px; box-sizing:border-box; border:1px solid #9a7a3e; outline:1px solid #2b1d0c; background:#1a120a; overflow:hidden; }
+  .swinbox .wbars .wbar i { display:block; height:100%; width:0; background:linear-gradient(rgba(255,255,255,.5) 0 1px, currentColor 1px); }      /* (no shadow: CLOSECARD's rule for this part of the sheet) */
+  /* (PAGELOOK round 3, his words: "Torin, Overland enchantments, and rotating pic can have a slightly more prominent header": the three
+     one style, larger, in the title's yellow) */
+  .streamright .sthead { font-size:18px; line-height:22px; text-transform:uppercase; letter-spacing:.06em; color:var(--work); font-weight:700; margin:6px 0 4px; }
+  .streamright > .sinfo .sthead { font-size:20px; }      /* (BIGTEXT: the rotating screens' heading) */
+  /* (SOFAR, NEWCOMER, 16 December 2026: two cards in the rotating screens' box, chosen by the clock; their letters are set by fitCard) */
+  .lkcard { padding:6px 12px; text-align:left; color:#e3dcc8; line-height:1.2; }
+  .lkcard .lkrow { display:grid; grid-template-columns:3.2em 1fr; gap:0 .5em; margin:0 0 .3em; }
+  .lkcard .lkturn { color:#e8c66a; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .lkcard .lkrow.big .lkt { color:#fff; font-weight:700; }
+  .lkcard .lkaim { margin-top:.4em; padding-top:.4em; border-top:1px solid rgba(255,255,255,.18); color:#f0d27a; font-weight:600; }
+  .lkcard .lkline { margin:0 0 .5em; } .lkcard .lkline b { font-weight:700; }
+  /* (LASTTALE, 16 December 2026: the box between two games: the right column above y 830; the stream program's countdown plate lies at y 840 and below) */
+  .lktale { position:absolute; left:1280px; top:0; width:640px; height:830px; box-sizing:border-box; padding:24px 32px; background:var(--bg); border-left:1px solid var(--line); z-index:6; overflow:hidden; display:flex; flex-direction:column; justify-content:center; color:#f3efe3; font-family:Georgia, "Times New Roman", serif; line-height:1.2; }
+  .lktale[hidden] { display:none; }
+  /* (NOBLANK, 18 December 2026: the card in the game's own place, x 0 to 1280, y 0 to 800. The stream lays the game's picture over that place; when no game
+     picture stands (one game has ended, the next is not on the screen yet) the page shows there, so the last war is told instead of an empty place. It
+     keeps clear of y 13 to 59, where the stream looks for a battle's odds.) */
+  .lkstage { position:absolute; left:80px; top:160px; width:1120px; height:480px; box-sizing:border-box; padding:32px 40px; background:var(--bg); border:1px solid var(--line); z-index:5; overflow:hidden; display:flex; flex-direction:column; justify-content:center; text-align:center; color:#f3efe3; font-family:Georgia, "Times New Roman", serif; font-size:32px; line-height:40px; }
+  .lkstage[hidden] { display:none; }
+  .lkstage .lkh { color:#e8c66a; font-weight:700; font-size:56px; line-height:64px; margin:0 0 24px; } .lkstage .lks { margin:0 0 12px; } .lkstage .lkn { color:#a9a28f; margin:12px 0 0; }
+  .lktale .lkh { color:#e8c66a; font-weight:700; margin:0 0 .5em; } .lktale .lks { margin:0 0 .45em; } .lktale .lkt2 { margin:.4em 0 0; color:#f0d27a; font-weight:700; } .lktale .lkn { margin:.7em 0 0; color:#a9a28f; }
+  .streamright .stbox { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  .streaminfo img { display:block; width:100%; height:auto; margin:0 auto; flex:0 1 auto; min-height:0; object-fit:contain; image-rendering:pixelated; background:#000; }
+  /* (STAVES: the three staves of the Magic screen, enlarged pixel for pixel, the legend beside; a heading's "as of turn N" at its right) */
+  .streaminfo > .stv { flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .stv.under { flex-direction:column; }
+  .stv .stvpic { flex:none; background-repeat:no-repeat; image-rendering:pixelated; background-color:#000; }
+  .stv .stvleg { flex:none; font-size:20px; line-height:24px; color:#e3dcc8; text-align:left; } .stv .stvleg p { margin:0 0 10px; } .stv .stvleg b { font-weight:700; }
+  .stv .stvleg .mana { color:#e8b04a; } .stv .stvleg .research { color:#5fcf6a; } .stv .stvleg .skill { color:#f0584a; }
+  .sthead .asof { float:right; font-size:20px; text-transform:none; letter-spacing:0; font-weight:400; color:#e3dcc8; }
+  .streaminfo { flex:1 1 0; min-height:0; overflow:hidden; display:flex; flex-direction:column; } .streamright .stbox.streaminfo { padding:2px; }
+  /* (PAGELOOK, his words of 11 December 2026: Torin condensed: one icon and the number a figure, Melee, Armor, Resist, Hits on one line,
+     the spells, the skills, the abilities and the items a line each, then the target; our overland enchantments on a line under him;
+     the rotating screens get the rest, at the full width) */
+  .storin .shead { display:flex; gap:10px; align-items:center; } .storin .sport { width:48px; height:48px; flex:none; border:1px solid var(--line); border-radius:4px; }
+  .storin .shn { flex:1 1 0; min-width:0; }
+  /* (PAGELOOK round 5, his words of 11 December 2026, 23:5x: "for torin, put his level (ex. Hero (0ep) in the space in his top section to
+     the right of where it says moves/ upkeep/mana (justify it to the right side)") */
+  .storin .slevel { flex:none; margin-left:auto; align-self:flex-end; font-size:16px; line-height:22px; font-weight:600; color:#f0a58f; white-space:nowrap; } .storin .shn .name { display:block; font-weight:600; font-size:18px; line-height:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .storin .shsub, .storin .sstats { display:flex; flex-wrap:nowrap; gap:0 16px; align-items:center; white-space:nowrap; }
+  .storin .shsub { font-size:15px; line-height:22px; } .storin .sstats { font-size:18px; line-height:26px; margin:4px 0 2px; }
+  .storin .sst { display:inline-flex; align-items:center; gap:4px; flex:none; } .storin .sst .lab { color:var(--dim); } .storin .sst b { color:#fff; font-weight:600; }
+  .storin .sst img { width:18px; height:16px; } .storin .shsub .sst img { width:16px; height:14px; }
+  .storin .sline { display:flex; align-items:center; gap:8px; height:30px; margin:1px 0; font-size:15px; min-width:0; }
+  .storin .sline .slab { flex:none; width:64px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--dim); }
+  .storin .sline .chips { flex:1 1 0; min-width:0; display:flex; flex-wrap:nowrap; gap:0 12px; overflow:hidden; align-items:center; }
+  .storin .chip { display:inline-flex; align-items:center; gap:5px; flex:none; white-space:nowrap; } .storin .chip img { width:24px; height:24px; flex:none; }
+  .storin .sline.tight { font-size:13px; } .storin .sline.tight .chips { gap:0 7px; } .storin .sline.tight .chip { gap:3px; }
+  .storin .sline.two { height:56px; align-items:flex-start; } .storin .sline.two .slab { line-height:26px; }
+  .storin .sline.two .chips { flex-wrap:wrap; height:54px; align-content:flex-start; gap:2px 7px; } .storin .sline.two .chip { height:26px; }
+  /* (PAGELOOK round 2, his words of 11 December 2026: "if you have to do two rows for spells, skills, etc, justify the columns so it's not
+     messy": a list of more than one row stands in three columns, the same three for every list, the items' too; "put the item stats back
+     underneath each item": each item a column, its stats beneath its name in the small grey type) */
+  .storin .sline.cols { height:auto; align-items:flex-start; } .storin .sline.cols .slab { line-height:26px; }
+  .storin .sline.cols .chips { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:2px 10px; overflow:visible; align-items:start; }
+  .storin .sline.cols .chip { min-width:0; white-space:normal; min-height:26px; line-height:16px; }
+  .storin .chip.item { align-items:flex-start; } .storin .chip.item .t { display:block; min-width:0; }
+  .storin .isub { display:block; font-size:12px; line-height:14px; color:var(--dim); white-space:normal; margin-top:1px; }
+  .storin .sline.iconsonly .chip.haspic .t { display:none; } .storin .chips .more { flex:none; color:var(--dim); }
+  .storin .sline.purple .chip { color:#cdbdf0; } .storin .sline.red .chip { color:#f0a58f; } .storin .sline.yellow .chip { color:#f0d27a; } .storin .sline.items .chip { color:var(--text); }
+  .storin .tgt { font-size:16px; margin:4px 0 0; white-space:normal; }
+  .storin .tgt.big { font-size:20px; }      /* (BIGTEXT: 20 px while Torin's card still stands in its room; streamHero gives it up first) */
+  /* (PAGELOOK round 3, his words: "put a little separateion between the different sections of Torin's card to make it more readable": the
+     figures, each list and the target each under a faint line with a little space) */
+  .storin .sstats, .storin .sline, .storin .tgt { margin:5px 0 0; padding-top:5px; border-top:1px solid rgba(255,255,255,.10); }
+  /* (PAGELOOK round 2, his word of 11 December 2026: "For Overland Enchantments, list the Wizards across the top of that section with an
+     underline, then their spells below": one column a wizard still in the game, ours first; capped in height, the type shrinks before a cut) */
+  .senchant { display:grid; gap:0 12px; max-height:210px; overflow:hidden; font-size:15px; line-height:19px; color:#cdbdf0; align-items:start; }
+  .senchant .ewiz { min-width:0; } .senchant .ewiz .wn { display:block; font-weight:600; font-size:16px; line-height:21px; padding-bottom:1px; margin-bottom:3px; border-bottom:2px solid; overflow-wrap:anywhere; }
+  .senchant .ewiz .sp { display:block; overflow-wrap:anywhere; } .senchant .dim, .senchant .more { color:var(--dim); }
+  /* (TURNABOUT, his words of 16 December 2026: "In the overland enchantements section, make that a rotating section": one box of one fixed height, so that
+     nothing above or below it moves; each page 6 seconds by the clock, its heading and the dots saying which) */
+  .srothead { display:flex; align-items:center; justify-content:space-between; } .srothead .dots { display:flex; gap:6px; padding-right:4px; }
+  .srothead .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.20); } .srothead .dots i.on { background:var(--work); }
+  .srot { box-sizing:border-box; height:104px; overflow:hidden; } .srot.senchant { max-height:104px; }
+  /* (STEADYTURN, his words of 17 December 2026: "Move the middle rotating section to be directly above the bottom rotating page so it doesn't jump up and down on
+     changes": a fixed place and one height for every page, whatever stands above) */
+  .streamright > .srot { position:absolute; left:8px; right:8px; bottom:438px; } .streamright > .srothead { position:absolute; left:8px; right:8px; bottom:546px; margin:0; }
+  .srot .rcities { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:36px; gap:6px 14px; }
+  .srot .rcity { min-width:0; border-left:3px solid var(--work); padding-left:8px; } .srot .rcity > div { display:flex; justify-content:space-between; gap:0 8px; white-space:nowrap; }
+  .srot .rcity b, .srot .rcity .bd { min-width:0; overflow:hidden; text-overflow:ellipsis; } .srot .rcity em { flex:none; font-style:normal; color:var(--dim); font-size:13px; }
+  .srot .rcity .r1 { font-size:16px; line-height:19px; color:#fff; } .srot .rcity .r2 { font-size:13px; line-height:17px; color:var(--text); }
+  .srot .rspells { display:grid; grid-auto-flow:column; grid-template-rows:repeat(4, 20px); grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0 12px; font-size:15px; line-height:20px; }
+  .srot .rspells div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .srot .rspells div::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:7px; background:currentColor; }
+  .srot .rres { display:flex; flex-direction:column; gap:5px 0; } .srot .rres .rt { display:flex; justify-content:space-between; align-items:baseline; } .srot .rres .rn { font-size:21px; line-height:24px; font-weight:700; } .srot .rres .rp { font-size:15px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .srot .rres .rbar { height:10px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; } .srot .rres .rbar i { display:block; height:100%; border-radius:5px; background:currentColor; }
+  .srot .rres .rx { font-size:13px; line-height:16px; max-height:32px; overflow:hidden; color:var(--dim); }
+  .storin.fewer .isub { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; } .storin.least .isub { display:none; }      /* (a full late card: the items' words on two lines, so that the rotating section keeps its room) */
+  .senchant.small { font-size:13px; line-height:16px; } .senchant.small .ewiz .wn { font-size:14px; line-height:18px; }
+  .scities { font-size:16px; line-height:22px; } .scities .crow { display:grid; grid-template-columns:118px 92px 72px 1fr 50px 50px 50px; gap:0 6px; height:22px; white-space:nowrap; }
+  .scities .crow > span { overflow:hidden; text-overflow:ellipsis; } .scities .crow .n { text-align:right; } .scities .chead { color:var(--dim); border-bottom:1px solid var(--line); margin-bottom:2px; }
+  /* (PAIRTURN, his words of 17 December 2026, 22:31 and 22:41: the middle, one rotating section paired with the bottom's picture: one box from under the top box
+     down to the bottom box's heading, of one height for every page; rows of a line of 20 px and lines of 16 px beneath (PAIR_PX counts by them)) */
+  .streamright > .pmid { box-sizing:border-box; overflow:hidden; }
+  .pmid .ptown, .pmid .pnode, .pmid .pfight { border-left:3px solid var(--work); padding-left:8px; min-width:0; }
+  .pmid .ptown + .ptown, .pmid .pnode + .pnode, .pmid .pfight + .pfight { margin-top:6px; }
+  .pmid .ptown.holds { border-left-color:#7fce7a; } .pmid .ptown.thin { border-left-color:#f0d27a; } .pmid .ptown.falls { border-left-color:#f0584a; } .pmid .pnode { border-left-color:#cdbdf0; }
+  .pmid .pfight.won { border-left-color:#7fce7a; } .pmid .pfight.lost { border-left-color:#f0584a; }
+  /* (WHYLIST, his words of 18 December 2026, 11:14: in place of the node summaries, the autopilot's latest decisions: a head of 1 to 3 words and under it, in
+     smaller letters, "<what was done> because <what led to it>", held to two lines) */
+  .pmid .pwhy { border-left:3px solid #f3e3bd; padding-left:8px; min-width:0; } .pmid .pwhy + .pwhy { margin-top:6px; }
+  .pmid .pwt { font-size:13px; line-height:16px; color:var(--text); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .pmid .pr1, .pmid .pr2 { display:flex; justify-content:space-between; gap:0 10px; white-space:nowrap; }
+  .pmid .pr1 { font-size:16px; line-height:20px; min-height:20px; color:#fff; } .pmid .pr2 { font-size:13px; line-height:16px; min-height:16px; color:var(--text); }
+  .pmid .pr1 > *, .pmid .pr2 > * { min-width:0; overflow:hidden; text-overflow:ellipsis; } .pmid .pr1 em, .pmid .pr2 em { flex:none; font-style:normal; color:var(--dim); }
+  .pmid .pfight.won .pr1 em { color:#7fce7a; } .pmid .pfight.lost .pr1 em { color:#f0917f; } .pmid .pnode .pr2.podds { color:#cdbdf0; }
+  .pmid .pth { margin-top:2px; font-size:13px; line-height:16px; } .pmid .pth > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pmid .pth .pts { color:#f3e3bd; } .pmid .ptown.holds .ptg { color:#7fce7a; } .pmid .ptown.thin .ptg { color:#f0d27a; } .pmid .ptown.falls .ptg { color:#f0917f; }
+  .pmid .pnh { margin:8px 0 6px; font-size:16px; line-height:20px; color:var(--work); white-space:nowrap; }
+  .pmid .pres { height:auto; overflow:visible; } .pmid .pres .rres .rx { max-height:none; } .pmid .rspells div.pmore { color:var(--dim); } .pmid .rspells div.pmore::before { display:none; }
+  .scities .fort { color:var(--work); font-weight:600; }
+  /* (BIGTEXT: the column heads and the town names at 20 px, the row height as before) */
+  .scities .chead { font-size:20px; height:27px; } .scities .crow > span:first-child { font-size:20px; }
+  .sastro { font-size:16px; line-height:22px; } .sastro h4 { margin:6px 0 2px; font-size:20px; line-height:22px; color:var(--work); font-weight:600; }
+  /* (BIGTEXT: the group headings (in the rule above) and the wizards' names at 20 px, the row height as before) */
+  .sastro .arow .nm { font-size:20px; }
+  .sastro .arow { display:grid; grid-template-columns:130px 1fr 56px; gap:0 6px; height:22px; align-items:center; white-space:nowrap; }
+  .sastro .arow .nm { overflow:hidden; text-overflow:ellipsis; } .sastro .arow .ours { font-weight:600; } .sastro .arow .v { text-align:right; color:var(--dim); }
+  .sastro .track { height:14px; background:#0e1013; } .sastro .bar { height:14px; min-width:2px; }
+  .hrow.tgt, .tgt { font-size:16px; font-weight:600; color:var(--work); margin:6px 0 2px; line-height:1.3; }
+  html.stream table.towns { font-size:14px; } html.stream table.towns th, html.stream table.towns td { padding:2px 4px; }
+  html.stream table.towns th:nth-child(3), html.stream table.towns td:nth-child(3), html.stream table.towns th:nth-child(10), html.stream table.towns td:nth-child(10) { display:none; }
+  html.stream table.towns .sub { font-size:14px; }
+  html.stream .townic { width:26px; } html.stream .hitems { flex-wrap:wrap; } html.stream .hitems .hab { flex:1 1 45%; }
+  html.stream .hsec .chips { grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); } html.stream .hgrid { gap:4px 10px; margin:6px 0 0; }
+  html.stream .hab .sub, html.stream .hparts { font-size:14px; }
+  html.stream .hcard + .hcard { display:none; }
+  /* GAMEFONT (his words of 17 December 2026, 11:02 and 11:04: "I want all the fonts to be consistent with the in-game fonts", "Target on the right side should be
+     the same font as casting and researching. Cities, spells, etc should all be in an in-game font", "Make sure all the fonts are not smoothed"): four of the
+     game's own fonts (FONTS.LBX), every dot a square (runs\\scratch_cand10\\font\\make_pixel.py). Sizes are whole multiples only: Pix0, Pix2, Pix3 at 20 px and
+     Pix4 at 24 px stand at 2 screen dots a dot, Pix4 at 36 px at 3. Pix4: the spell book and the wizards' talk; Pix2: plain text; Pix3: names; Pix0: small */
+  @font-face { font-family:"Pix0"; src:url("font/pix0.ttf") format("truetype"); font-display:block; }
+  @font-face { font-family:"Pix2"; src:url("font/pix2.ttf") format("truetype"); font-display:block; }
+  @font-face { font-family:"Pix3"; src:url("font/pix3.ttf") format("truetype"); font-display:block; }
+  @font-face { font-family:"Pix4"; src:url("font/pix4.ttf") format("truetype"); font-display:block; }
+  html.stream #stream, html.stream #stream * { font-family:"Pix2", monospace !important; font-weight:400 !important; font-style:normal; font-synthesis:none; letter-spacing:0 !important; text-transform:none !important; font-kerning:none; -webkit-font-smoothing:none; }
+  html.stream #stream { font-size:20px; line-height:20px; background:transparent; will-change:transform; }
+  /* HARDDOTS: the browser softens the left and right edge of every letter; this cut leaves a dot whole or leaves it out. It works only on a block that has no
+     ground of its own, so it stands on the blocks inside the boxes, never on a box */
+  html.stream #stream .stbox > *, html.stream #stream .scard > *, html.stream #stream .sthead, html.stream #stream .binfo, html.stream #stream .streamcard > *, html.stream #stream .lktale > *, html.stream #stream .lkstage > *, html.stream #stream .stvleg, html.stream #stream .lkcard > * { filter:url(#harddots); }
+  /* (and a see-through line would be left out whole: the same colours, solid) */
+  html.stream #stream .scard .sheroes, html.stream #stream .storin .sstats, html.stream #stream .storin .sline, html.stream #stream .storin .tgt { border-top-color:#34363c; } html.stream #stream .srothead .dots i:not(.on) { background:#434548; } html.stream #stream .srot .rres .rbar { background:#383b40; } html.stream #stream .lkcard .lkaim { border-top-color:#464a4f; }
+  html.stream #stream .f4, html.stream #stream .f4 *, html.stream #stream .sthead, html.stream #stream .sthead *, html.stream #stream .wspell, html.stream #stream .wspell *, html.stream #stream .streamcaption, html.stream #stream .streamcaption *,
+  html.stream #stream .streamcard, html.stream #stream .streamcard *, html.stream #stream .lktale, html.stream #stream .lktale *, html.stream #stream .lkstage, html.stream #stream .lkstage *, html.stream #stream .rres .rn { font-family:"Pix4", monospace !important; }
+  html.stream #stream .scard .name, html.stream #stream .storin .name, html.stream #stream .rcity b, html.stream #stream .wn { font-family:"Pix3", monospace !important; }
+  html.stream #stream .f0, html.stream #stream .scard .mbody, html.stream #stream .scard .mbody *:not(.name), html.stream #stream .hclass, html.stream #stream .mres, html.stream #stream .binfo, html.stream #stream .binfo *, html.stream #stream .wb,
+  html.stream #stream .isub, html.stream #stream .slab, html.stream #stream .rcity .r2, html.stream #stream .rcity .r2 *, html.stream #stream .rcity em, html.stream #stream .rspells, html.stream #stream .rspells *, html.stream #stream .rx,
+  html.stream #stream .ewiz .sp, html.stream #stream .snodes, html.stream #stream .snodes *, html.stream #stream .scast, html.stream #stream .scast * { font-family:"Pix0", monospace !important; }
+  html.stream #stream .sthead, html.stream #stream .srothead { font-size:24px; line-height:24px; margin:6px 0 2px; } html.stream #stream .srothead { margin:0; }
+  html.stream #stream .sthead .asof { font-size:24px; line-height:24px; }
+  html.stream #stream .swinbox .wl { font-size:20px; line-height:20px; } html.stream #stream .swinbox .wb { font-size:20px; line-height:18px; }
+  html.stream #stream .swinbox .wspell, html.stream #stream .swinbox .wgoal { font-size:24px; line-height:24px; margin-top:4px; }
+  html.stream #stream .swinbox .wgoal { white-space:normal; overflow:hidden; color:#f3e3bd; min-height:48px; max-height:72px; } html.stream #stream .swinbox .wgoal i { color:#b99b63; } html.stream #stream .swinbox .wgoal.plain, html.stream #stream .swinbox .wspell.plain, html.stream #stream .swinbox .wspell.plain * { font-family:"Pix2", monospace !important; } html.stream #stream .swinbox .wgoal.plain { font-size:20px; }
+  html.stream #stream .swinbox .wgoal[hidden] { display:none; }
+  /* (POWERLINE: the power line in the Casting line's own letters (Pix4, 24 px, by the .wspell rules), the four parts spread over the line; the Casting line
+     never in the plain letters: too long, two lines ("two"), each part cut with "…" only when it alone is too long; the Win chance in the same letters, the small line under it gone) */
+  .swinbox .wspell.wpower { justify-content:space-between; gap:0 8px; } .swinbox .wspell.wpower > span { flex:none; } .swinbox .wspell.wpower.tight { gap:0 2px; } .swinbox .wspell.wpower > span.pw0 { color:#bfe3ff; } .swinbox .wspell.wpower > span.pw0 i { color:#6fb6e8; }
+  html.stream #stream .swinbox .wpower[hidden] { display:none; }
+  html.stream #stream .swinbox .wspell > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  html.stream #stream .swinbox .wbars .wbar, html.stream #stream .swinbox .wbars .wbar i { border-radius:0; }      /* (SPELLBARS: the stream's square corners) */
+  html.stream #stream .swinbox .wspell.two { flex-direction:column; } html.stream #stream .swinbox .wspell.two > span { margin-left:0; max-width:100%; }
+  html.stream #stream .swinbox .wl, html.stream #stream .swinbox .wl * { font-family:"Pix4", monospace !important; }
+  html.stream #stream .swinbox .wtext .wl { font-size:24px; line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* (WIDEMIDDLE: the spells we know in the larger letters spellFit chose) */
+  html.stream #stream .pmid .rspells.fz4, html.stream #stream .pmid .rspells.fz4 * { font-family:"Pix4", monospace !important; }
+  html.stream #stream .pmid .rspells.fz2, html.stream #stream .pmid .rspells.fz2 * { font-family:"Pix2", monospace !important; }
+  html.stream #stream .binfo .build, html.stream #stream .binfo .played { font-size:20px !important; line-height:20px; } html.stream #stream .binfo { max-width:none; }
+  html.stream #stream .streamcaption > div { filter:url(#harddots) drop-shadow(0 3px 0 #2c1a02); }
+  html.stream #stream .streamcaption > div > span { background:linear-gradient(#ffcb65 0 34%, #ffcb24 34% 56%, #efa624 56% 78%, #df961c 78%); -webkit-background-clip:text; background-clip:text; }
+  html.stream #stream .streamcard .ctitle { font-size:36px; line-height:40px; } html.stream #stream .streamcard .cline { font-size:24px; line-height:30px; }
+  html.stream #stream .scard .name { font-size:20px; line-height:20px; } html.stream #stream .scard .mbody { font-size:20px; line-height:16px; } html.stream #stream .scard .mres { font-size:20px; }
+  html.stream #stream .scard .sfame { font-size:20px; line-height:20px; } html.stream #stream .scard .scast, html.stream #stream .scard .scast.small, html.stream #stream .scard .snodes { font-size:20px; line-height:16px; } html.stream #stream .scard .scast { max-height:32px; } html.stream #stream .scard.big.nonodes .scast { max-height:48px; }
+  html.stream #stream .scard .hclass { font-size:20px; line-height:16px; } html.stream #stream #mirror > p.dim { font-size:20px; }
+  html.stream #stream .storin .name { font-size:20px; line-height:22px; } html.stream #stream .storin .shsub, html.stream #stream .storin .slevel { font-size:20px; line-height:22px; } html.stream #stream .storin .sstats { font-size:20px; line-height:26px; }
+  html.stream #stream .storin .sline, html.stream #stream .storin .sline.tight { font-size:20px; } html.stream #stream .storin .sline .slab { width:70px; font-size:20px; } html.stream #stream .storin .isub { font-size:20px; line-height:14px; }
+  html.stream #stream .storin .sline.cols .chips { grid-template-columns:repeat(3, 170px); } html.stream #stream .storin .sline.cols .chip { line-height:18px; } html.stream #stream .storin p.dim { font-size:20px; line-height:20px; margin:8px 0; }
+  html.stream #stream .senchant, html.stream #stream .senchant.small { font-size:20px; line-height:16px; } html.stream #stream .senchant .wn { font-size:20px; line-height:20px; }
+  html.stream #stream .srot .rcities { grid-template-columns:repeat(2, 294px); } html.stream #stream .srot .rcity em { font-size:20px; } html.stream #stream .srot .rcity .r1 { font-size:20px; line-height:20px; } html.stream #stream .srot .rcity .r2 { font-size:20px; line-height:16px; }
+  html.stream #stream .srot .rspells { font-size:20px; grid-template-columns:repeat(4, 142px); } html.stream #stream .srot .rres .rn { font-size:24px; line-height:24px; } html.stream #stream .srot .rres .rp { font-size:20px; line-height:24px; } html.stream #stream .srot .rres .rx { font-size:20px; line-height:16px; }
+  html.stream #stream .srot .rspells div::before { border-radius:0; } html.stream #stream .srothead .dots i { width:6px; height:6px; border-radius:0; } html.stream #stream .srot .rres .rbar, html.stream #stream .srot .rres .rbar i { border-radius:0; }
+  html.stream #stream .stv .stvleg { font-size:20px; line-height:24px; } html.stream #stream .lkcard { line-height:24px; } html.stream #stream .lkcard.f4 { line-height:26px; } html.stream #stream .lktale { line-height:36px; } html.stream #stream .lktale .lkh { font-size:36px; line-height:40px; } html.stream #stream .lkstage .lkh { font-size:48px; line-height:52px; }
+  html.stream #stream .scities, html.stream #stream .scities *, html.stream #stream .sastro, html.stream #stream .sastro * { font-size:20px; }
+  /* (PAIRTURN: the middle's letters: the game's fonts at the sizes PAIR_PX counts by: a line of 20 px letters 20 px high, the small letters 20 px on lines of 16) */
+  html.stream #stream .pmid .pr1 { font-size:20px; line-height:20px; } html.stream #stream .pmid .pr2, html.stream #stream .pmid .pth { font-size:20px; line-height:16px; } html.stream #stream .pmid .pnh { font-size:20px; line-height:20px; }
+  html.stream #stream .pmid .pwt { font-size:20px; line-height:16px; font-family:"Pix0", monospace !important; }      /* (WHYLIST: the small letters, two lines of 16 px) */
+  html.stream #stream .pmid .pr2, html.stream #stream .pmid .pr2 *, html.stream #stream .pmid .pth, html.stream #stream .pmid .pth * { font-family:"Pix0", monospace !important; } html.stream #stream .pmid .pr1 b { font-family:"Pix3", monospace !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="harddots" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter></svg>
+<header>
+  <h1>The games in play</h1>
+  <span id="play">reading…</span>
+  <span id="when"></span>
+</header>
+<p id="viewer-note" style="margin:6px 12px;font-size:12px;opacity:.7">Viewer copy, written 19 December 2026, 12:10 (this PC's clock). It is refreshed every few minutes while games play; it is not live.</p>
+<main>
+  <div class="watch">
+    <div class="left">
+    <div class="screen">
+      <div class="bar">
+        <button id="prev">&#9664;</button>
+        <select id="pick"></select>
+        <button id="next">&#9654;</button>
+        <span id="picsaid"></span>
+      </div>
+      <details open data-k="screen" id="secscreen">
+        <summary>The game's screen</summary>
+        <img id="pic" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+      </details>
+    </div>
+    <div class="keyline" id="keyline"></div>
+    <div class="panel">
+      <details open data-k="mirror">
+        <summary>Mirror</summary>
+        <div id="mirror"></div>
+      </details>
+    </div>
+    <div class="panel">
+      <details open data-k="target">
+        <summary>Target</summary>
+        <div id="target"></div>
+      </details>
+      <details open data-k="torin">
+        <summary>Heroes</summary>
+        <div id="torin"></div>
+      </details>
+    </div>
+    <div class="panel">
+      <details open data-k="towns">
+        <summary>Our towns</summary>
+        <div class="scroll"><table id="towns" class="towns"></table></div>
+      </details>
+    </div>
+    </div>
+    <div class="side">
+      <details open data-k="score">
+        <summary id="scorehead">Score</summary>
+        <table id="brk" class="brk"></table>
+        <div id="startline" style="display:none"></div>
+        <table id="manaparts" class="brk" style="display:none"></table>
+        <table id="goldparts" class="brk" style="display:none"></table>
+      </details>
+      <details open data-k="game">
+        <summary id="gamehead">This game</summary>
+        <div class="says" id="says"></div>
+      </details>
+      <details open data-k="spells" class="says spells">
+        <summary>Known spells</summary>
+        <div id="spells"></div>
+      </details>
+    </div>
+  </div>
+
+  <section>
+    <details open data-k="count">
+      <summary id="counthead">The count so far, beside the prediction</summary>
+      <div class="fixes" id="playline"></div>
+      <table id="tally"></table>
+    </details>
+  </section>
+
+  <section>
+    <details open data-k="games">
+      <summary>Every game of this play, best first</summary>
+      <div class="fixes" id="fixes"></div>
+      <div class="scroll"><table id="grid" class="games"></table></div>
+    </details>
+  </section>
+</main>
+<script>
+var STREAM = document.documentElement.className === "stream";
+var D = null, PAGE = null, lane = parseInt((location.hash || "").slice(1), 10) || null;
+var CLS = {"met": "met", "working towards": "work", "holds so far": "hold", "not met": "lost"};
+var MARK = {"met": "✓", "working towards": "●", "holds so far": "○", "not met": "✗"};
+// (the nine objectives' keys in their order, for a server that does not send them yet)
+var FIVEKEYS = ["last_turn", "alive", "node", "fortress", "myrror", "fortress2", "fortress3", "fortress4", "myrran"];
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fixesText(r) { return (r.fixes && r.fixes.length) ? r.fixes.join(" + ") : "none"; }
+function row(l) { return D && D.lanes.filter(function (r) { return r.lane === l; })[0]; }
+function choose(l) { lane = l; location.hash = String(l); draw(); shot(); }
+function step(by) {
+  if (!D || !D.lanes.length) return;
+  var i = D.lanes.map(function (r) { return r.lane; }).indexOf(lane);
+  choose(D.lanes[(i + by + D.lanes.length) % D.lanes.length].lane);
+}
+function draw() {
+  if (!D) return;
+  document.getElementById("play").textContent = D.tag ? ("play " + D.tag + (D.round && !D.goal ? ", round " + D.round + " of new worlds" : "") +
+    ": " + D.lanes.length + " games to turn " + D.until + (D.over ? " (ended)" : " (in play)")) : (D.said || "no play");
+  document.getElementById("when").textContent = D.tag ? ("begun " + D.begun + "; read " + D.written) : "";
+  if (!D.lanes.length) return;
+  if (!row(lane)) lane = D.lanes[0].lane;
+  var pick = document.getElementById("pick");
+  var order = D.lanes.map(function (r) { return r.lane + ":" + r.score; }).join(",");
+  if (pick.getAttribute("data-order") !== order && document.activeElement !== pick) {
+    pick.setAttribute("data-order", order);
+    pick.innerHTML = "";
+    D.lanes.forEach(function (r) { var o = el("option", null, "#" + r.rank + " (score " + r.score + ") lane " + r.lane + " · world " + r.world); o.value = r.lane; pick.appendChild(o); });
+  }
+  pick.value = String(lane);
+  var r = row(lane);
+  sheet(r);
+  drawKey(r);
+  drawScore(r);
+  drawStart(r);
+  drawIncome(r);
+  document.getElementById("gamehead").textContent = "Lane " + r.lane + (r.game ? ", game " + r.game : "") + ": turn " + (r.turn == null ? "–" : r.turn) + " of " + D.until;
+  var s = r.says || {}, says = document.getElementById("says");
+  says.innerHTML = "";
+  function line(label, text) { if (text == null || text === "") return; var p = el("p"); p.appendChild(el("b", null, label + " ")); p.appendChild(document.createTextNode(text)); says.appendChild(p); }
+  if (!r.game) line("", "This lane's game has not begun yet.");
+  // (THE OBJECTIVES THAT MATTER NOW, his word of 9 December 2026, 19:34: the game's six rows first, for LASTFIFTY and ALLON)
+  if (r.goal) r.goal.rows.forEach(function (o) {
+    var p = el("p"); p.appendChild(el("b", null, o.name + ": "));
+    var sp = el("span", o.state ? CLS[o.state] : null, o.said); if (o.full) sp.title = o.full;
+    p.appendChild(sp); says.appendChild(p);
+  });
+  line("The game's date:", s.date);
+  line("Gold and mana:", s.gold == null ? null : s.gold + " gold, " + s.mana + " mana");
+  if (!r.goal) line("Fixes in this game:", fixesText(r));
+  line("Nodes ours now:", r.game ? String(r.nodes) : null);
+  line("Torin's army:", s.army);
+  line("Its target:", s.target == null ? null : s.target + (s.dist != null ? ", " + s.dist + " squares off" : "") + (s.guards ? "; guarded by " + s.guards : ""));
+  line("Casting:", s.casting);
+  line("The autopilot's aim:", s.goal);
+  line("Last turn:", s.last_turn);
+  drawSpells(r);
+  var t = document.getElementById("tally"); t.innerHTML = "";
+  var pl = document.getElementById("playline"); pl.innerHTML = "";
+  var fx = document.getElementById("fixes"); fx.innerHTML = "";
+  if (D.goal) { drawGoals(t, pl); return; }
+  document.getElementById("counthead").textContent = "The count so far, beside the prediction";
+  var h = el("tr"); ["Objective", "Met now", "Predicted at the end"].forEach(function (x, i) { h.appendChild(el("th", i ? "n" : null, x)); });
+  t.appendChild(h);
+  D.names.forEach(function (name, i) {
+    var tr = el("tr"); tr.appendChild(el("td", null, name));
+    tr.appendChild(el("td", "n", D.tally[i] + " of " + D.lanes.length));
+    var p = D.predicted[i] || []; tr.appendChild(el("td", "n", typeof p === "string" ? p : p.length ? (p[0] === p[1] ? String(p[0]) : p[0] + " to " + p[1]) : ""));
+    t.appendChild(tr);
+  });
+  (D.fixes || []).forEach(function (f) { var p = el("p"); p.appendChild(el("b", null, f.name)); if (f.what) p.appendChild(document.createTextNode(": " + f.what)); fx.appendChild(p); });
+  var g = document.getElementById("grid"); g.innerHTML = "";
+  var gh = el("tr"); ["#", "Lane", "World", "Turn", "Fixes", "Score", "Objectives"].forEach(function (x) { gh.appendChild(el("th", null, x)); }); g.appendChild(gh);
+  D.lanes.forEach(function (r) {
+    var tr = el("tr", "game" + (r.lane === lane ? " on" : ""));
+    tr.appendChild(el("td", null, String(r.rank)));
+    tr.appendChild(el("td", null, String(r.lane)));
+    tr.appendChild(el("td", "dim", String(r.world).replace(/@0$/, "")));
+    tr.appendChild(el("td", null, r.turn == null ? "–" : String(r.turn)));
+    tr.appendChild(el("td", (r.fixes && r.fixes.length) ? "fx" : "fx dim", fixesText(r)));
+    tr.appendChild(el("td", "score", String(r.score)));
+    var dots = el("td", "dots"); r.five.forEach(function (o) { dots.appendChild(el("span", CLS[o.state], MARK[o.state])); }); tr.appendChild(dots);
+    tr.onclick = function () { choose(r.lane); window.scrollTo({top: 0, behavior: "smooth"}); };
+    g.appendChild(tr);
+  });
+}
+// (THE OBJECTIVES THAT MATTER NOW, his word of 9 December 2026, 19:34: for LASTFIFTY and ALLON, the play in one line and a
+//  table by the kind of lane in place of the count beside the prediction; each game's six rows in place of the nine marks)
+function drawGoals(t, pl) {
+  var G = D.goal, since = G.from_turn == null ? "since the start" : "since turn " + G.from_turn;
+  document.getElementById("counthead").textContent = "The objectives, by the kind of lane";
+  pl.appendChild(el("p", null, G.play));
+  var h = el("tr"); ["Kind of lane", "Games", "Torin alive", "Fortresses taken " + since, "Wizards defeated for good " + since, "Towns lost " + since, "The capital lost " + since]
+    .forEach(function (x, i) { h.appendChild(el("th", i ? "n" : null, x)); });
+  t.appendChild(h);
+  G.kinds.forEach(function (k) {
+    var tr = el("tr"); tr.appendChild(el("td", null, k.name));
+    tr.appendChild(el("td", "n", String(k.games)));
+    tr.appendChild(el("td", "n", k.alive + " of " + k.begun + (k.begun < k.games ? " begun" : "")));
+    ["taken_since", "defeated_since", "lost_since"].forEach(function (x) { tr.appendChild(el("td", "n", String(k[x]) + (k.not_told ? " (" + k.not_told + " not told)" : ""))); });
+    tr.appendChild(el("td", "n", String(k.capital_lost)));
+    t.appendChild(tr);
+  });
+  var g = document.getElementById("grid"); g.innerHTML = "";
+  var gh = el("tr"); ["#", "Lane", "World", "Turn", "Rules", "Score so far"].concat(D.lanes[0].goal.rows.map(function (o) { return o.name; }).slice(0, 5))
+    .forEach(function (x) { gh.appendChild(el("th", null, x)); }); g.appendChild(gh);
+  D.lanes.forEach(function (r) {
+    var tr = el("tr", "game" + (r.lane === lane ? " on" : ""));
+    tr.appendChild(el("td", null, String(r.rank)));
+    tr.appendChild(el("td", null, String(r.lane)));
+    tr.appendChild(el("td", "dim", String(r.world).replace(/@0$/, "")));
+    tr.appendChild(el("td", null, r.turn == null ? "–" : String(r.turn)));
+    tr.appendChild(el("td", "fx gl", r.rules));
+    tr.appendChild(el("td", "score", String(r.score)));
+    r.goal.rows.slice(0, 5).forEach(function (o, i) {
+      var td = el("td", i === 4 ? "er" : "gl"); td.appendChild(el("span", o.state ? CLS[o.state] : null, o.said));
+      if (o.full) td.title = o.full;
+      tr.appendChild(td);
+    });
+    tr.onclick = function () { choose(r.lane); window.scrollTo({top: 0, behavior: "smooth"}); };
+    g.appendChild(tr);
+  });
+}
+// (THE SCORE, ITS OWN SECTION, THE OBJECTIVES IN IT, his word of 7 December 2026, 19:19: each thing weighed, grouped by
+//  part, with its points, its most, its rule and the game's own figure; an objective's mark on its line. A row without
+//  "lines" (a game not begun, or a server that does not send them yet): the nine objectives with their marks, no points)
+var PARTS = [["conquest", "Conquest"], ["survival", "Survival"], ["strength", "Strength"], ["speed", "Speed"], ["lost", "Towns lost"]];
+function drawScore(r) {
+  document.getElementById("scorehead").textContent = "Score " + r.score + " of 100 · rank " + r.rank + " of " + D.lanes.length;
+  var t = document.getElementById("brk"), objs = {};
+  t.innerHTML = "";
+  (r.five || []).forEach(function (o, i) { objs[o.key || FIVEKEYS[i]] = o; });
+  function fmt(v) { var x = Math.round(v * 10) / 10; return String(x === 0 ? 0 : x); }
+  function add(o, what, pts, sub) {
+    var tr = el("tr"), mk = el("td", "mk"), td = el("td", null, what), s = el("div", "sub");
+    if (o) mk.appendChild(el("span", CLS[o.state], MARK[o.state]));
+    if (o) s.appendChild(el("span", CLS[o.state], o.state + (o.state === "met" && o.turn != null ? ", turn " + o.turn : "")));
+    sub.forEach(function (x) { if (x == null || x === "") return; if (s.childNodes.length) s.appendChild(document.createTextNode(" · ")); s.appendChild(document.createTextNode(x)); });
+    if (s.childNodes.length) td.appendChild(s);
+    tr.appendChild(mk); tr.appendChild(td); tr.appendChild(el("td", "pt", pts)); t.appendChild(tr);
+  }
+  function head(cls, name, pts) {
+    var tr = el("tr", cls), td = el("td", null, name); td.colSpan = 2;
+    tr.appendChild(td); tr.appendChild(el("td", "pt", pts)); t.appendChild(tr);
+  }
+  if (!r.lines) {
+    (r.five || []).forEach(function (o) { add(o, o.name, "", []); });
+    return;
+  }
+  PARTS.forEach(function (pn) {
+    var p = pn[0], ls = r.lines.filter(function (x) { return x.part === p; });
+    if (!ls.length) return;
+    var got = r.parts ? r.parts[p] : Math.round(ls.reduce(function (a, x) { return a + x.got; }, 0));
+    var most = ls.reduce(function (a, x) { return a + x.most; }, 0);
+    head("grp", pn[1], p === "lost" ? fmt(got) : got + " of " + fmt(most));
+    ls.forEach(function (x) {
+      add(objs[x.key] || null, x.what, p === "lost" ? fmt(x.got) : fmt(x.got) + " of " + fmt(x.most), [x.rule, x.now]);
+    });
+  });
+  head("tot", "Total", r.score + " of 100");
+}
+// (STARTBESIDE, his decision of 7 December 2026, 21:44: the start's rating stands beside the score, not in it: one line under
+//  the score's table, its word, the facts small and dim. A row without a start: no line)
+function drawStart(r) {
+  var d = document.getElementById("startline");
+  d.innerHTML = "";
+  if (!r.start) { d.style.display = "none"; return; }
+  d.style.display = "";
+  d.appendChild(document.createTextNode("Start: " + r.start.word));
+  if (r.start.now) d.appendChild(el("div", "sub", r.start.now));
+}
+// (INCOMESHOW, his word of 7 December 2026, 21:25: where our mana and gold come from, by source, under the score's table; a
+//  line a row, a line that sums drawn as the Total line. A row without "income": neither table)
+function drawIncome(r) {
+  [["manaparts", "mana", "Mana a turn, by source"], ["goldparts", "gold", "Gold a turn, by source"]].forEach(function (k) {
+    var t = document.getElementById(k[0]);
+    t.innerHTML = "";
+    var ls = (!r.income) ? null : r.income[k[1]];
+    if (!ls) { t.style.display = "none"; return; }
+    t.style.display = "";
+    var h = el("tr", "grp"), hd = el("td", null, k[2]); hd.colSpan = 3; h.appendChild(hd); t.appendChild(h);
+    ls.forEach(function (x) {
+      var tr = el("tr", x.sum ? "tot" : null);
+      tr.appendChild(el("td", "mk")); tr.appendChild(el("td", null, x.what)); tr.appendChild(el("td", "pt", String(x.n)));
+      t.appendChild(tr);
+    });
+  });
+}
+// (KNOWN SPELLS, his word of 7 December 2026, 11:01: the chosen lane's spells, redrawn when the lane, its game or its turn
+//  changes. A server that does not send "spells" yet: the section says nothing is known yet)
+function drawSpells(r) {
+  var box = document.getElementById("spells"), sp = r.spells || null;
+  var key = r.lane + "/" + r.game + "/" + (sp ? sp.turn : "-") + "/" + (sp ? "" : (r.spells_why || ""));
+  if (box.getAttribute("data-key") === key) return;
+  box.setAttribute("data-key", key);
+  box.innerHTML = "";
+  function para(label, text) { var p = el("p"); if (label) p.appendChild(el("b", null, label + " ")); p.appendChild(document.createTextNode(text)); box.appendChild(p); }
+  if (!sp) { para("", "Nothing is known yet" + (r.spells_why ? ": " + r.spells_why + "." : ".")); return; }
+  para("", sp.count + " spell" + (sp.count === 1 ? "" : "s") + " known, turn " + sp.turn);
+  (sp.by_realm || []).forEach(function (g) { para(g[0] + ":", g[1].join(", ")); });
+  if (sp.researching) para("Researching:", sp.researching.name + (sp.researching.points_left != null ? ", " + sp.researching.points_left + " research points left" : ""));
+  if (sp.casting) para("Casting:", sp.casting.name + (sp.casting.left != null ? ", " + sp.casting.left + " of " + sp.casting.cost + " mana left" : ""));
+}
+// ---- UNDER THE PICTURE (his word of 8 December 2026: "Turn, Wizards Conquered, Target, Casting Spell all in one line. Then
+// below that put Torin's page ... collapsible, then list the Towns section (collabpsible also ...)"). Torin's sheet is the
+// old dashboard's hero card (a file of the old project, after the game's own hero window), drawn here with the same
+// pictures of the game (art\, copied from that dashboard's art folder) in this page's dark look. The sheet comes from the
+// server's sheet/LANE.json, asked for only when the lane, its game or its turn changes.
+var SHEET = null;
+/* (ONTIME, his words of 17 December 2026, 15:06: "update casting immediately on the dashboard after you choose it instead of waiting several turns"; "I am
+   fighting Taurons fortress right now yet the target says it's seven steps away": the log's facts of this moment, stream_now/LANE.json, laid over the
+   sheet's, each only while it is not older than the sheet (its turn at or after the sheet's); the stream view only) */
+var NOWF = null;
+/* (the review, M12: the overlay's decisions in one pure function, tested under node: the sheet's answer ({turn}), the facts (stream_now's answer), the target line
+   and the turn of the page's data -> {casting: the name to show or null (the sheet's stands), spells: the names on Torin to show or null, goal: the target line}) */
+function nowOverlay(sheet, now, tl, dataTurn) {
+  function fact(f, base) { return f && typeof f.turn === "number" && (typeof base !== "number" || f.turn >= base) ? f : null; }
+  var st = sheet && typeof sheet.turn === "number" ? sheet.turn : null, out = {casting: null, spells: null, goal: tl};
+  if (!now) return out;
+  var gt = typeof dataTurn === "number" ? dataTurn : st;
+  var c = fact(now.casting, st), s = fact(now.torin_spells, st), f = fact(now.fight, gt), k = fact(now.taken, gt);
+  if (c && typeof c.name === "string") out.casting = c.name;
+  if (s && Array.isArray(s.names)) out.spells = s.names.filter(function (x) { return typeof x === "string"; });
+  if (tl != null && f && f.place) out.goal = "Target: In battle at " + f.place;
+  else if (tl != null && k && k.place) out.goal = "Target: " + k.place + " is taken";
+  return out;
+}
+/* (CRACKNOW, his words of 17 December 2026, 21:01: "When Ssra was just defeated on turning 239, it took several turns for a while for his mirror
+   to become cracked. Make it so it cracks right away": the log's fall of a rival's fortress (stream_now's "taken", "X's fortress", said only within its
+   own turn) is kept by the page while it stays open (the stream program opens the page anew for each photograph, so there it holds while stream_now
+   tells the fall, until the next turn picture); a rival's card is shown cracked and "Banished" at once while the sheet's picture is of the fall's turn
+   or older (a fall that was his last town says "Banished" until that picture says "Defeated"); after that the sheet's own word decides (Banished,
+   Defeated, or In play again after his Spell of Return). PURE, tested under node. noteFallen: the kept falls and a stream_now answer -> the kept falls
+   ({game, names: {wizard: the turn of his fortress's newest fall}}), a new object when anything changes, an empty one for a new game) */
+var FALLEN = null;
+function noteFallen(fallen, now) {
+  if (!now || now.game == null) return fallen;
+  var f = fallen && String(fallen.game) === String(now.game) ? fallen : {game: now.game, names: {}};
+  var k = now.taken, mm = k && typeof k.place === "string" && typeof k.turn === "number" ? /^(.+)'s fortress$/.exec(k.place) : null;
+  if (!mm || (Object.prototype.hasOwnProperty.call(f.names, mm[1]) && f.names[mm[1]] >= k.turn)) return f;      /* (the review: a later fall, after his Spell of Return, takes the place of the first) */
+  var n = {}, w; for (w in f.names) if (Object.prototype.hasOwnProperty.call(f.names, w)) n[w] = f.names[w];
+  n[mm[1]] = k.turn;
+  return {game: f.game, names: n};
+}
+function withFallen(m, fallen, sheetTurn) {
+  if (!m || m.status !== "In play" || !fallen || !fallen.names || !Object.prototype.hasOwnProperty.call(fallen.names, m.name)) return m;
+  if (typeof sheetTurn === "number" && sheetTurn > fallen.names[m.name]) return m;
+  var c = {}, k; for (k in m) c[k] = m[k];
+  c.status = "Banished"; c.cracked = true;
+  return c;
+}
+function withNowSpells(h, t) {      /* (Torin's card: every spell the log names on him, the names the sheet lacks added) */
+  var o = STREAM ? nowOverlay(SHEET, NOWF, null, null) : null;
+  if (!o || !o.spells || !h || !(h === t || /Torin/.test(String(h.name || "")))) return h;
+  var c = {}, k; for (k in h) c[k] = h[k];
+  c.spells_on = (h.spells_on || []).slice();
+  o.spells.forEach(function (x) { if (c.spells_on.indexOf(x) < 0) c.spells_on.push(x); });
+  return c;
+}
+function withNowCasting(u) {        /* (our card's casting) */
+  var o = STREAM ? nowOverlay(SHEET, NOWF, null, null) : null;
+  if (!o || o.casting === null || !u) return u;
+  var c = {}, k; for (k in u) c[k] = u[k];
+  c.casting = o.casting === "nothing" ? null : {name: o.casting};
+  return c;
+}
+function goalNow(tl, base) {        /* (the target line: in battle, or the place just taken) */
+  return STREAM ? nowOverlay(SHEET, NOWF, tl, base).goal : tl;
+}
+/* (TARGETNOW, his words of 17 December 2026, 21:22: "i think target is another place that can be updated instantly if we just notified the dashboard after the
+   game understood the target": stream_now's "errand", the newest errand of the log's month, laid over the once-a-turn target while its turn is the turn of the
+   page's data or newer; in battle and taken still win over it (nowOverlay). The same name: the old kind and defenders kept, steps and chance renewed (each kept
+   when the errand gives none); another name: the errand's name, steps and chance alone. PURE, tested under node: the old target, the errand, the data's turn ->
+   the target for targetLine) */
+function errandTarget(tg, e, dataTurn) {
+  function num(x) { return typeof x === "number" && x >= 0 && Math.floor(x) === x ? x : null; }
+  if (!e || typeof e.name !== "string" || !e.name || typeof e.turn !== "number" || (typeof dataTurn === "number" && e.turn < dataTurn)) return tg;
+  var st = num(e.steps), w = num(e.win);
+  if (tg && tg.name === e.name) {
+    var c = {}, k; for (k in tg) c[k] = tg[k];
+    if (st !== null) c.steps = st;
+    if (w !== null) c.win = w;
+    return c;
+  }
+  return {name: e.name, steps: st, win: w, kind: null, defenders: null, what: "now"};
+}
+/* (QUICKBATTLEODDS, his words of 17 December 2026, 21:01: "Whatever battle is active, in the upper left corner overlay Battle Odds: x% in the same font as the
+   Turn x from upper right"; 21:36: "just overlay the battle odds you currently do have": the forecast the log gave at the fight's start, while stream_now shows
+   the fight (by the rule nowOverlay gives the fight); nothing worked out anew, no odds no words. PURE, tested under node) */
+function battleOdds(now, dataTurn) {
+  var f = now && now.fight;
+  if (!f || typeof f.turn !== "number" || (typeof dataTurn === "number" && f.turn < dataTurn)) return "";
+  var o = f.odds;
+  return typeof o === "number" && o >= 0 && o <= 100 && Math.floor(o) === o ? "Battle Odds: " + o + "%" : "";
+}
+// (the game's own numbers of the pictures, as the old dashboard has them: SPECIAL.LBX 0..110, SPECIAL2.LBX as 111..)
+var ART_TRAIT = {"Large Shield":22, "Leadership":43, "Legendary":45, "Armsmaster":46, "Blademaster":47, "Constitution":50, "Might":52, "Arcane Power":54, "Caster":55, "Spell Caster":55, "Prayermaster":57, "Lucky":58, "Charmed":59, "Noble":60, "Sage":61, "Agility":143, "Agile":143, "Poison Immunity":5, "Fire Immunity":6, "Stoning Immunity":7, "Weapon Immunity":8, "Missile Immunity":9, "Illusion Immunity":10, "Illusions Immunity":10, "Cold Immunity":11, "Magic Immunity":12, "Death Immunity":49};
+var ART_BUFF = {"Immolation":117, "Guardian Wind":118, "Berserk":128, "Cloak of Fear":97, "Black Channels":67, "Wraith Form":68, "Regeneration":69, "Pathfinding":70, "Water Walking":71, "Resist Elements":72, "Elemental Armor":73, "Stone Skin":74, "Iron Skin":75, "Endurance":76, "Spell Lock":119, "Invisibility":78, "Wind Walking":79, "Flight":80, "Resist Magic":81, "Magic Immunity":82, "Flame Blade":83, "Eldritch Weapon":84, "True Sight":85, "Holy Weapon":86, "Heroism":87, "Bless":88, "Lionheart":89, "Giant Strength":65, "Planar Travel":91, "Holy Armor":92, "Righteousness":93, "Invulnerability":94};
+function thousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function sheet(r) {
+  var box = document.getElementById("torin"), key = r.lane + "/" + r.game + "/" + r.turn;
+  if (box.getAttribute("data-key") === key) return;
+  box.setAttribute("data-key", key);
+  if (SHEET && SHEET.lane !== r.lane) SHEET = null;
+  if (!r.game || r.turn == null) {
+    SHEET = {lane: r.lane, sheet: null, why: r.game ? "no turn picture of this game has been read yet" : "this lane's game has not begun"};
+    drawSheet(); return;
+  }
+  drawSheet();
+  fetch("sheet/" + r.lane + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {
+    if (box.getAttribute("data-key") !== key) return;
+    SHEET = d; drawSheet();
+  }).catch(function () { box.setAttribute("data-key", ""); });
+}
+function drawSheet() { drawMirror(); drawTorin(); drawTowns(); var r = row(lane); if (r) drawKey(r); }
+// (THE MIRROR, his word of 8 December 2026: "add a mirror collapsible section above target that shows images from in game
+//  showing wizards encountered, their status and disposition". One card a rival we have met, from the sheet's "mirror"
+//  (live.mirror_of): his face in his banner's gem and the picture of his treaty with us, as the game's Magic screen draws
+//  them; his name; his status; the word for his mood and his treaty under the Mirror's own labels; his books as its spines)
+function drawMirror() {
+  var box = document.getElementById("mirror"), sh = SHEET && SHEET.sheet;
+  box.innerHTML = "";
+  function note(text) { box.appendChild(el("p", "dim", text)); }
+  function img(src, cls, alt) { var i = el("img", "pix " + cls); i.alt = alt || ""; i.src = src; return i; }
+  function line(body, label, text, cls) { var d = el("div"); d.appendChild(el("span", "lab", label + " ")); d.appendChild(el("span", cls || null, text)); body.appendChild(d); }
+  if (!sh) { if (!STREAM) note(SHEET ? "Nothing to show" + (SHEET.why ? ": " + SHEET.why + "." : ".") : "Reading the game's newest turn picture…"); return; }
+  if (!("mirror" in sh)) { note("The server does not send the rival wizards yet."); return; }
+  if (sh.mirror == null) { note("The rival wizards could not be shown" + (sh.mirror_why ? ": " + sh.mirror_why + "." : ".")); return; }
+  if (!sh.mirror.length) { note("No wizard met yet in the picture of turn " + sh.turn + "."); return; }
+  sh.mirror.forEach(function (m) {
+    if (STREAM) { var c = streamCard(withFallen(m, STREAM && NOWF ? FALLEN : null, sh.turn), false); box.appendChild(c); fitBig(c); return; }      /* (CRACKNOW) */
+    var card = el("div", "mcard" + (m.status !== "In play" ? " gone" : "") + (m.treaty === "War" ? " atwar" : ""));
+    var face = el("div", "mface"), body = el("div", "mbody");
+    /* (his word of 8 December 2026, 13:30: a banished or defeated wizard's cracked mirror, the game's shattered gem) */
+    if (m.cracked) face.appendChild(img("art/gem_broken.png", "mgem", m.name));
+    else if (m.gem != null) face.appendChild(img("art/lilwiz_" + m.gem + ".png", "mgem", m.name));
+    if (m.treaty_pic != null) face.appendChild(img("art/treaty_" + m.treaty_pic + ".png", "mtreaty", m.treaty));
+    /* (his word of 8 December 2026, 13:47: his gold and mana in reserve under his picture, as the game's Mirror prints them, with the game's coin and mana pictures) */
+    [["gold", m.gold, "art/res_gold.png"], ["mana", m.mana, "art/res_mana.png"]].forEach(function (q) {
+      if (q[1] == null) return;
+      var rs = el("span", "mres"); rs.title = q[0] + " in reserve"; rs.appendChild(img(q[2], "", q[0])); rs.appendChild(document.createTextNode(q[1])); face.appendChild(rs);
+    });
+    body.appendChild(el("span", "name", m.name));
+    line(body, "Status:", m.status + (m.by_us ? ", his fortress is ours" : ""));
+    line(body, "Relations:", m.mood == null ? "–" : m.mood);
+    line(body, "Treaties:", m.treaty, m.treaty === "War" ? "war" : null);
+    var shelf = el("div", "mshelf");
+    (m.spines || []).forEach(function (n) { shelf.appendChild(img("art/book_" + n + ".png", "mbook", "")); });
+    if ((m.spines || []).length) body.appendChild(shelf);
+    if ((m.books || []).length) body.appendChild(el("div", "lab", m.books.map(function (b) { return b[1] + " " + b[0]; }).join(", ")));
+    card.appendChild(face); card.appendChild(body); box.appendChild(card);
+  });
+}
+function drawKey(r) {
+  var k = document.getElementById("keyline"), s = r.says || {}, sh = (SHEET && SHEET.lane === r.lane && SHEET.sheet) || null;
+  k.innerHTML = "";
+  function item(label, text) { var p = el("span"); p.appendChild(el("b", null, label)); p.appendChild(document.createTextNode(text)); k.appendChild(p); }
+  item("Turn", r.turn == null ? "–" : r.turn + " of " + D.until);
+  var c = r.conquered;
+  // (his word of 8 December 2026, 11:03: "Wizards banished (x defeated)": banished, a rival's fortress taken by us; defeated, of those, no town left)
+  item("Wizards banished", c ? c.taken + (sh ? " of " + sh.rivals : "") + " (" + c.defeated + " defeated)" : "–");
+  var sp = r.spells;
+  item("Casting", sp ? (sp.casting ? sp.casting.name + (sp.casting.left != null ? ", " + sp.casting.left + " of " + sp.casting.cost + " mana left" : "") : "nothing")
+    : (s.casting || "–"));
+  // (his word of 8 December 2026, 11:13: to the right of Casting, the game's gold coin with the gold a turn, the same for mana;
+  //  the figures are the income table's own totals, INCOMESHOW)
+  function per(kind, what) { var ls = (r.income || {})[kind] || [], x = ls.filter(function (y) { return y.what === what; })[0]; return x ? x.n : null; }
+  [["gold", "Gold a turn, about", "art/res_gold.png", "Gold in hand"], ["mana", "Mana a turn after upkeep", "art/res_mana.png", "Mana in hand"]].forEach(function (q) {
+    var n = per(q[0], q[1]); if (n == null) return;
+    var p = el("span", "res"), i = el("img", "pix"), tot = per(q[0], q[3]); i.alt = q[0]; i.title = q[1]; i.src = q[2]; p.appendChild(i);
+    p.appendChild(document.createTextNode((n > 0 ? "+" : "") + n + (tot != null ? " (" + tot + ")" : ""))); k.appendChild(p);
+  });
+  /* (his words of 8 December 2026, 13:43: fame on this line, with a picture from the game: the game has none of its own for
+     fame (its Mirror prints the word), so the Legendary ability's icon; the figure is the game's own count, Player_Fame) */
+  if (sh && sh.fame) {
+    var fp = el("span", "res"), fi = el("img", "pix"); fi.alt = "fame"; fi.title = "Fame: " + sh.fame.why; fi.src = "art/sp_45.png";
+    fp.title = fi.title; fp.appendChild(fi); fp.appendChild(document.createTextNode(sh.fame.n + " fame")); k.appendChild(fp);
+  }
+  drawTarget(r);
+}
+// (his word of 8 December 2026, 11:15: the target in its own section, the first under the line: what the autopilot's turn line
+//  says of Torin's errand: the target, how far, its guards, where his army stands; and the game's aim)
+function drawTarget(r) {
+  var box = document.getElementById("target"), s = r.says || {};
+  box.innerHTML = "";
+  function line(label, text) { var p = el("div", "tline"); p.appendChild(el("span", "lab", label)); p.appendChild(el("span", null, text)); box.appendChild(p); }
+  if (!r.game) { box.appendChild(el("p", "dim", "No game in this lane.")); return; }
+  line("Target", s.target == null ? "none named this turn" : s.target);
+  if (s.target != null && s.dist != null) line("How far", s.dist + " squares off");
+  if (s.target != null) line("Its guards", s.guards || "none seen");
+  if (s.army) line("His army", s.army);
+  if (s.goal) line("The aim", s.goal);
+  /* (his question of 8 December 2026, 13:34 on lane 67: these are the autopilot's words at the start of Torin's turn; the
+     Mirror and the sheet read the newest turn picture, which can be later in the same turn, after a strike) */
+  if (s.turn != null) {
+    var shn = (SHEET && SHEET.lane === r.lane && SHEET.sheet) ? SHEET.sheet.turn : null;
+    line("Said", "at the start of turn " + s.turn + ", before his moves" + (shn != null && shn > s.turn ? " (the Mirror, Heroes and Towns show turn " + shn + ")" : ""));
+  }
+}
+// the game's hero skills (a hero's own, red icons); "Super X" is the same skill. Every other trait is a unit's ability (yellow)
+var HERO_SKILLS = ["Leadership", "Legendary", "Blademaster", "Armsmaster", "Constitution", "Might", "Arcane Power", "Sage", "Prayermaster",
+                   "Agility", "Lucky", "Charmed", "Noble"];
+function drawTorin() {
+  var box = document.getElementById("torin"), sh = SHEET && SHEET.sheet, t = sh && sh.torin;
+  box.innerHTML = "";
+  function img(src, cls) { var i = el("img", "pix" + (cls ? " " + cls : "")); i.alt = ""; i.src = src; return i; }
+  function note(text) { box.appendChild(el("p", "dim", text)); }
+  if (!sh) { note(SHEET ? "Nothing to show" + (SHEET.why ? ": " + SHEET.why + "." : ".") : "Reading the game's newest turn picture…"); return; }
+  // (his word of 8 December 2026, 11:14: the section Heroes; Torin first, our other heroes below him as they come)
+  if (!t || !t.present) {
+    note("Torin is not in service in the picture of turn " + sh.turn + ".");
+    if (t && t.ritual) note("The spell that summons him, Incarnation: " + t.ritual.paid + " of " + t.ritual.total + " mana paid.");
+  }
+  var list = (sh.heroes && sh.heroes.length) ? sh.heroes : ((t && t.present) ? [t] : []);
+  if (STREAM) list = list.slice(0, 1);
+  // (PAGELOOK: the stream draws him condensed, streamHero; the card is placed first, so its lines can be measured)
+  list.forEach(function (h) { var card = el("div", "hcard" + (STREAM ? " storin" : "")); box.appendChild(card); if (STREAM) streamHero(withNowSpells(h, t), card); else drawHero(h, card); });
+  if (list.length && !STREAM) note("From the picture of turn " + sh.turn + ".");
+}
+function drawHero(t, box) {
+  function img(src, cls) { var i = el("img", "pix" + (cls ? " " + cls : "")); i.alt = ""; i.src = src; return i; }
+  var S = t.stats || null, up = t.upkeep || null;
+  function fives(arr) { var o = el("span", "icons"); for (var i = 0; i < arr.length; i += 5) { var g = el("span", "g5"); arr.slice(i, i + 5).forEach(function (x) { g.appendChild(x); }); o.appendChild(g); } return o; }
+  function many(ic, n, whole) { n = Math.max(0, Math.min(45, Math.round(Number(n) || 0))); var a = [];
+    for (var i = 0; i < n; i++) a.push(img("art/stat_" + ic + ".png", "sticon" + (whole != null && i >= whole ? " lost" : ""))); return fives(a); }
+  function hrow(lab, say, icons, top) { var d = el("div", "hrow" + (top ? " top" : "")); d.appendChild(el("span", "lab", lab)); if (say !== "") d.appendChild(el("b", null, String(say))); if (icons) d.appendChild(icons); return d; }
+  function hab(pic, text, sub, cls) { var d = el("div", "hab" + (cls ? " " + cls : "")); if (pic) d.appendChild(pic); var s = el("span", null, text); if (sub) s.appendChild(el("span", "sub", sub)); d.appendChild(s); return d; }
+  var head = el("div", "hhead"), nm = el("div", "hname");
+  if (t.portrait != null) head.appendChild(img("art/portrait_" + t.portrait + ".png", "hport"));
+  nm.appendChild(el("span", "name", t.name));
+  var mv = el("span", "icons"); for (var i = 0; i < Math.min(12, Math.ceil(Number(t.moves) || 0)); i++) mv.appendChild(img("art/stat_24.png", "sticon"));
+  nm.appendChild(hrow("Moves", t.moves_left != null && t.moves_left !== t.moves ? t.moves_left + " of " + t.moves : t.moves, mv, true));
+  if (up && up.total) {
+    var ui = el("span", "icons"), kind = up.unit === "gold" ? "gold" : "mana";
+    for (var a = 0; a < Math.min(9, Math.floor(up.total / 10)); a++) ui.appendChild(img("art/res10_" + kind + ".png", "res10"));
+    for (var b = 0; b < up.total % 10; b++) ui.appendChild(img("art/res_" + kind + ".png", "res1"));
+    nm.appendChild(hrow("Upkeep", up.total + " " + kind, ui, true));
+    if ((up.parts || []).length > 1) nm.appendChild(el("div", "hparts", up.parts.join(", ")));
+  }
+  head.appendChild(nm); box.appendChild(head);
+  var grid = el("div", "hgrid"), lt = el("div"), rt = el("div");
+  if (S) {
+    var caster = (t.traits || []).indexOf("Spell Caster") >= 0 || S.mana_max > 0;
+    lt.appendChild(hrow("Melee", S.melee, many(13, S.melee)));
+    if (S.ranged) lt.appendChild(hrow("Range", S.ranged, many(caster ? 14 : 18, S.ranged)));
+    lt.appendChild(hrow("Armor", S.defense, many(22, S.defense)));
+    lt.appendChild(hrow("Resist", S.resist, many(27, S.resist)));
+    lt.appendChild(hrow("Hits", Number(S.hp_now) < Number(S.hits) ? S.hp_now + " of " + S.hits : S.hits, many(23, S.hits, Number(S.hp_now))));
+  } else lt.appendChild(el("p", "dim", "His numbers could not be read from this picture."));
+  // (STREAMLAYOUT: in the stream view, the free room below the hit points holds the target line)
+  if (STREAM && TARGET_LINE) lt.appendChild(el("div", "tgt", TARGET_LINE));
+  var lv = Math.max(0, Math.min(8, Number(t.level) || 0));
+  // (his word of 8 December 2026: the items on one line below the hit points)
+  var items = el("div", "hitems");
+  (t.worn || []).forEach(function (w) { items.appendChild(hab(w.pic != null ? img("art/item_" + w.pic + ".png") : null, w.name, (w.stats || []).join(", "), "item")); });
+  if ((t.worn || []).length) lt.appendChild(items);
+  // (and the abilities and spells in sections, the purples, the reds, the yellows, each across: the game's own colours of
+  //  its icons: the spells on him, his hero skills with his rank, the abilities of the unit)
+  function sec(title, cls, list) { if (!list.length) return; var d = el("div", "hsec " + cls), c = el("div", "chips"); d.appendChild(el("h4", null, title)); list.forEach(function (x) { c.appendChild(x); }); d.appendChild(c); rt.appendChild(d); }
+  var purples = [], reds = [], yellows = [];
+  (t.spells_on || []).forEach(function (x) { var n = ART_BUFF[x]; purples.push(hab(n == null ? null : img("art/sp_" + n + ".png"), x)); });
+  reds.push(hab(img("art/sp_" + (102 + lv) + ".png"), (t.rank || "") + " (" + (t.experience || 0) + " ep)"));
+  (t.traits || []).forEach(function (x) {
+    var base = String(x).replace(/^Super /, ""), n = ART_TRAIT[base], p = n == null ? null : img("art/sp_" + n + ".png");
+    var h = hab(p, x === "Spell Caster" ? "Caster" + (S && S.mana_max ? " " + S.mana_max + " mp" : "") : x);
+    (HERO_SKILLS.indexOf(base) >= 0 ? reds : yellows).push(h);
+  });
+  if (S && S.hit_pct != null) { var th = Math.round((Number(S.hit_pct) - 30) / 10); if (th) yellows.push(hab(img("art/sp_" + (th > 0 ? 125 : 126) + ".png"), (th > 0 ? "+" : "") + th + " To Hit")); }
+  sec("Spells", "purple", purples);
+  sec("Hero skills", "red", reds);
+  sec("Abilities", "yellow", yellows);
+  grid.appendChild(lt); grid.appendChild(rt); box.appendChild(grid);
+}
+/* (PAGELOOK, his words of 11 December 2026: "Torin can be condensed": "1 icon for melee, range, etc instead of 30 icons for 30 melee";
+   "Melee, Armor, Resist, and Hits can all be one horizontal line now"; "Spells put on one horizontal line below that. Same for skills,
+   abilities"; "Items can be one line below that. Then target below that." The card must already stand in the page: its lines are
+   measured.) */
+/* (PAGELOOK round 3, his words of 11 December 2026: "justify each section; the spells don't line up with skills (just do three per line is
+   fine)": every list in the same three columns from its first entry, three to a line; past twelve entries (or the cap streamHero gives
+   when Torin's card would stand taller than STREAM_TORIN_MAX px and squeeze the rotating screens) the last cell says "+N more") */
+var STREAM_TORIN_MAX = 470;
+/* (PAGELOOK round 5: the room Torin's card has above the Win Probability, a function the stream view sets: past it, the same rule) */
+var STREAM_TORIN_ROOM = null;
+/* (PAGELOOK round 5, his words of 11 December 2026, 23:40: "put a section called Win Probability. Then break down the math behind the Win
+   chance, in brief, human-readable layman's terms." PURE: the server's chance (server.chance_for with more) -> the big figure, at most
+   four short lines and the line of what the count rests on) */
+/* (SOFAR, 16 December 2026: in every two minutes of the clock it stands from second 0 for 12 seconds; NEWCOMER, "what you are watching", is taken off by his words of 17 December 2026, 11:02;
+   PURE, chosen from the clock only: the page keeps no memory) */
+function lookCardAt(ms) {
+  var s = (Math.floor(ms / 1000) % 120 + 120) % 120;
+  return s < 12 ? "sofar" : "";
+}
+/* (STAVES, 16 December 2026: his word: "a rotating picture of the mana / research / skill meter ... he did not notice the staves". The Magic screen of
+   the game (info\magic.png, 320 by 200) shows the three staves, with their names and numbers, in the box at its left: x 9 to 155, y 64 to 172. The
+   rotation shows them as a step of their own, right after the whole screen, enlarged pixel for pixel, with a legend beside. PURE:
+   infoSteps: the info pictures -> the steps in order, each {kind: "pic" | "staves", p}; stavesLayout: the room (w, h in px) -> the picture's size
+   and the legend's width, or null; asOfNote: the picture's turn and the game's -> "as of turn N" when the picture is older, else "") */
+var STAVES_FRAME = [9, 64, 146, 108];
+function infoSteps(pics) {
+  var out = [];
+  (pics || []).forEach(function (p) {
+    if (!p) return;
+    out.push({kind: "pic", p: p});
+    /* (NOBARS, his words of 17 December 2026, 21:27: "remove the mana power bars and description from the rotating screenshots. the Magic screen already includes this": no step of the staves alone) */
+  });
+  return out;
+}
+function stavesLayout(W, H) {
+  if (!(W > 0 && H > 0)) return null;
+  var fw = STAVES_FRAME[2], fh = STAVES_FRAME[3], leg = W >= 480 ? 168 : 0, gap = leg ? 8 : 0;
+  var s = Math.min(H / fh, (W - leg - gap) / fw);
+  if (s >= 2 && Math.floor(s) >= 0.9 * s) s = Math.floor(s);          /* (a whole number of pixels to a pixel when it costs little) */
+  return {scale: s, w: Math.floor(fw * s), h: Math.floor(fh * s), legend: leg, gap: gap};
+}
+function asOfNote(picTurn, nowTurn) {
+  function whole(v) { return typeof v === "number" && isFinite(v) && Math.floor(v) === v; }
+  return whole(picTurn) && whole(nowTurn) && picTurn < nowTurn ? "as of turn " + picTurn : "";
+}
+/* (NEVERZERO, 16 December 2026: a chance under 5 or over 95 is only a count of few games: said as "under 5%" and "over 95%"; a game won stays "Won"; 'edge' is "low", "high" or "") */
+function chanceEdge(ch) {
+  if (!ch || (ch.won_turn != null) || typeof ch.pct !== "number" || !isFinite(ch.pct)) return "";
+  return ch.pct < 5 ? "low" : (ch.pct > 95 ? "high" : "");
+}
+function rateSaid(b) {        /* (his word of 16 December 2026: "build, m/d/y, win rate x%": the build's own finished games, their number beside it) */
+  if (typeof b.games !== "number" || typeof b.won !== "number") return "";
+  return b.games > 0 ? " · win rate " + Math.round(100 * b.won / b.games) + "% (" + b.won + " of " + b.games + ")" : " · win rate: no finished game yet";
+}
+function chanceSaid(ch) {
+  var e = chanceEdge(ch);
+  return e ? (e === "low" ? "under 5%" : "over 95%") : ch.pct + "%";
+}
+function winWords(ch) {
+  function n(v) { return typeof v === "number" && isFinite(v); }
+  function rv(k) { return k === 0 ? "no rival" : k + (k === 1 ? " rival" : " rivals"); }
+  if (!ch) return {big: "–", lines: ["Not enough earlier games to say yet."], basis: ""};
+  if (n(ch.won_turn)) return {big: "Won", lines: ["Won on turn " + ch.won_turn + "."], basis: ""};
+  if (!n(ch.pct) || !n(ch.won) || !n(ch.games)) return {big: "–", lines: ["Not enough earlier games to say yet."], basis: ""};
+  var edge = ch.pct < 5 ? "low" : (ch.pct > 95 ? "high" : ""), bigw = edge === "low" ? "<5%" : (edge === "high" ? ">95%" : ch.pct + "%");
+  var sum = edge ? ch.won + " of " + ch.games + " games won from here" : ch.won + " of " + ch.games + " = " + ch.pct + "%", lines = [];
+  if (ch.weighed === true) sum = ch.games + " earlier games weighed: " + (edge === "low" ? "under 5%" : (edge === "high" ? "over 95%" : ch.pct + "%"));   /* (the table's own percent differs from won/games: games stopped early weigh as games without an end) */
+  var basis = n(ch.finished) && ch.since ? "From " + ch.finished + " finished games since " + ch.since + (n(ch.by_turn) ? "; win = victory by turn " + ch.by_turn : "") + "." : "";
+  if (n(ch.last) && n(ch.games)) basis = "Counted from " + ch.games + " earlier games that stood like this one: won by turn " + ch.last + ".";     /* (M3: the table says its last turn) */
+  if (!n(ch.turn) || !n(ch.rivals_out) || (ch.by !== "turn" && ch.by !== "rivals" && ch.by !== "earlier" && ch.by !== "later")) return {big: bigw, lines: [sum], basis: basis};
+  var out = ch.rivals_out;
+  lines.push((n(ch.rivals) ? out + " of " + ch.rivals + " rival wizards defeated" : (out === 0 ? "No rival wizard" : out + (out === 1 ? " rival wizard" : " rival wizards")) + " defeated"));
+  var at = n(ch.turn_from) && n(ch.turn_to) ? "turns " + ch.turn_from + " to " + ch.turn_to : "this turn";
+  if (ch.by === "turn") {
+    lines.push("Earlier games at " + at + " with " + rv(out) + " defeated: " + ch.games);
+    lines.push("Of those, won: " + ch.won);
+  } else if (ch.by === "earlier" || ch.by === "later") {      /* (M3: the nearest turns with 5 games at least, not all turns) */
+    var asat = n(ch.at_from) && n(ch.at_to) ? "turns " + ch.at_from + " to " + ch.at_to : "this turn";
+    lines.push("Too few earlier games at " + asat + (n(ch.near) ? " (" + ch.near + ")" : "") + ", so the nearest " + (ch.by === "earlier" ? "earlier" : "later") + " games count instead (" + at + ")");
+    lines.push("Earlier games with " + rv(out) + " defeated: " + ch.games + " · of those, won: " + ch.won);
+  } else {
+    lines.push("Too few earlier games at " + at + (n(ch.near) ? " (" + ch.near + ")" : "") + ", so all turns count");
+    lines.push("Earlier games with " + rv(out) + " defeated: " + ch.games + " · of those, won: " + ch.won);
+  }
+  lines.push(sum);
+  return {big: bigw, lines: lines, basis: basis};
+}
+function fitLine(line, cap) {
+  var chips = line.querySelector(".chips");
+  if (!chips) return;
+  line.classList.add("cols");
+  cap = cap || 12;
+  var n = chips.children.length - (cap - 1);
+  if (chips.children.length <= cap) return;
+  while (chips.children.length > cap - 1) chips.removeChild(chips.children[chips.children.length - 1]);
+  chips.appendChild(el("span", "more", "+" + n + " more"));
+}
+function streamHero(t, box, cap) {
+  if (!arguments[2]) box.classList.remove("fewer", "least");
+  function img(src, cls) { var i = el("img", "pix" + (cls ? " " + cls : "")); i.alt = ""; i.src = src; return i; }
+  function sst(label, pic, value) { var s = el("span", "sst"); if (label) s.appendChild(el("span", "lab", label)); if (pic) s.appendChild(img(pic)); s.appendChild(el("b", null, String(value))); return s; }
+  function chip(pic, text) { var c = el("span", "chip" + (pic ? " haspic" : "")); if (pic) c.appendChild(img(pic)); c.appendChild(el("span", "t", text)); return c; }
+  function sline(label, cls, list) {
+    if (!list.length) return;
+    var d = el("div", "sline " + cls), c = el("span", "chips");
+    d.appendChild(el("span", "slab", label)); list.forEach(function (x) { c.appendChild(x); }); d.appendChild(c); box.appendChild(d); fitLine(d, cap);
+  }
+  var S = t.stats || null, up = t.upkeep || null, lv = Math.max(0, Math.min(8, Number(t.level) || 0));
+  var head = el("div", "shead"), nm = el("div", "shn"), sub = el("div", "shsub");
+  if (t.portrait != null) head.appendChild(img("art/portrait_" + t.portrait + ".png", "sport"));
+  nm.appendChild(el("span", "name", t.name));
+  sub.appendChild(sst("Moves", "art/stat_24.png", t.moves_left != null && t.moves_left !== t.moves ? t.moves_left + " of " + t.moves : t.moves));
+  if (up && up.total) sub.appendChild(sst("Upkeep", up.unit === "gold" ? "art/res_gold.png" : "art/res_mana.png", up.total + " " + (up.unit === "gold" ? "gold" : "mana")));
+  nm.appendChild(sub); head.appendChild(nm);
+  /* (round 5: his level as the game names it and his experience, at the right; nothing when either is not known) */
+  if (typeof t.rank === "string" && t.rank && typeof t.experience === "number") head.appendChild(el("span", "slevel", t.rank + " (" + t.experience + " ep)"));
+  box.appendChild(head);
+  if (S) {
+    var caster = (t.traits || []).indexOf("Spell Caster") >= 0 || S.mana_max > 0, st = el("div", "sstats");
+    st.appendChild(sst("Melee", "art/stat_13.png", S.melee));
+    if (S.ranged > 0) st.appendChild(sst("Range", "art/stat_" + (caster ? 14 : 18) + ".png", S.ranged));
+    st.appendChild(sst("Armor", "art/stat_22.png", S.defense));
+    st.appendChild(sst("Resist", "art/stat_27.png", S.resist));
+    st.appendChild(sst("Hits", "art/stat_23.png", Number(S.hp_now) < Number(S.hits) ? S.hp_now + " of " + S.hits : S.hits));
+    box.appendChild(st);
+  } else box.appendChild(el("p", "dim", "His numbers could not be read from this picture."));
+  var spells = [], skills = [], abil = [], items = [];
+  (t.spells_on || []).forEach(function (x) { var n = ART_BUFF[x]; spells.push(chip(n == null ? null : "art/sp_" + n + ".png", x)); });
+  skills.push(chip("art/sp_" + (102 + lv) + ".png", (t.rank || "") + " (" + (t.experience || 0) + " ep)"));
+  (t.traits || []).forEach(function (x) {
+    var base = String(x).replace(/^Super /, ""), n = ART_TRAIT[base];
+    var c = chip(n == null ? null : "art/sp_" + n + ".png", x === "Spell Caster" ? "Caster" + (S && S.mana_max ? " " + S.mana_max + " mp" : "") : x);
+    (HERO_SKILLS.indexOf(base) >= 0 ? skills : abil).push(c);
+  });
+  if (S && S.hit_pct != null) { var th = Math.round((Number(S.hit_pct) - 30) / 10); if (th) abil.push(chip("art/sp_" + (th > 0 ? 125 : 126) + ".png", (th > 0 ? "+" : "") + th + " To Hit")); }
+  (t.worn || []).forEach(function (w) {
+    var c = el("span", "chip item" + (w.pic != null ? " haspic" : "")), tx = el("span", "t", w.name);
+    if (w.pic != null) c.appendChild(img("art/item_" + w.pic + ".png"));
+    if ((w.stats || []).length) tx.appendChild(el("span", "isub", w.stats.join(", ")));
+    c.appendChild(tx); items.push(c);
+  });
+  sline("Spells", "purple", spells);
+  sline("Skills", "red", skills);
+  sline("Abilities", "yellow", abil);
+  if (items.length) {          /* (the items: always the three columns, never cut to pictures) */
+    var il = el("div", "sline items cols"), ic = el("span", "chips");
+    il.appendChild(el("span", "slab", "Items")); items.forEach(function (x) { ic.appendChild(x); }); il.appendChild(ic); box.appendChild(il);
+  }
+  /* (a card too tall for the rotating screens under it: drawn again with three entries fewer a list, down to one line of three) */
+  cap = cap || 12;
+  function tooTall() { return box.offsetHeight > STREAM_TORIN_MAX || (STREAM_TORIN_ROOM && box.offsetHeight > STREAM_TORIN_ROOM(box)); }
+  if (tooTall() && cap > 3) { box.innerHTML = ""; streamHero(t, box, cap - 3); return; }
+  if (tooTall()) box.classList.add("fewer");
+  if (tooTall()) box.classList.add("least");       /* (the items by their names alone) */
+}
+function drawTowns() {
+  var tb = document.getElementById("towns"), sh = SHEET && SHEET.sheet;
+  tb.innerHTML = "";
+  function one(text) { var tr = el("tr"), td = el("td", "dim", text); td.colSpan = 10; tr.appendChild(td); tb.appendChild(tr); }
+  if (!sh) { one(SHEET ? "Nothing to show" + (SHEET.why ? ": " + SHEET.why + "." : ".") : "Reading the game's newest turn picture…"); return; }
+  var ts = sh.towns || [];
+  if (!ts.length) { one("No town of ours in the picture of turn " + sh.turn + "."); return; }
+  var h = el("tr"); ["", "Town", "Race", "People", "Growth", "Gold", "Mana", "Production", "Building", "Garrison"].forEach(function (x, i) { h.appendChild(el("th", i > 2 && i < 8 ? "n" : null, x)); });
+  tb.appendChild(h);
+  function cell(tr, cls, text, sub) { var td = el("td", cls, text); if (sub) { td.appendChild(el("div", "sub", sub)); } tr.appendChild(td); }
+  ts.forEach(function (x) {
+    var tr = el("tr"), ic = el("td"), im = el("img", "pix townic");
+    im.alt = ""; im.src = "art/city_" + (x.walls ? 1 : 0) + "_" + (sh.banner || 0) + "_" + (x.size || 0) + ".png"; ic.appendChild(im); tr.appendChild(ic);
+    // (his word of 8 December 2026, 13:13: "Myrran" in small letters under the name of a town on Myrror)
+    cell(tr, null, x.name, [x.capital ? "our fortress" : null, x.myrran ? "Myrran" : null].filter(Boolean).join(" · ") || null);
+    cell(tr, null, x.race);
+    cell(tr, "n", thousands(x.people), x.most != null ? "most " + thousands(x.most * 1000) : null);
+    cell(tr, "n", x.growth == null ? "–" : (x.growth > 0 ? "+" : "") + x.growth + " a turn");
+    cell(tr, "n", String(x.gold), x.upkeep ? "upkeep " + x.upkeep : null);
+    cell(tr, "n", String(x.mana));
+    cell(tr, "n", String(x.production));
+    cell(tr, null, x.building || "–", x.cost ? x.stored + " of " + x.cost : (x.stored ? x.stored + " stored" : null));
+    cell(tr, "gar", x.garrison == null ? "–" : x.garrison + (x.garrison === 1 ? " unit" : " units"), x.units || null);
+    tb.appendChild(tr);
+  });
+}
+// ---- THE STREAM VIEW (STREAMVIEW, 10 December 2026; the layout STREAMLAYOUT, his word of 13:34): the page's own drawing in a 1920 by
+// 1080 picture. The bar (x 0 to 1280, y 800 to 870): the title, the turn, the fame, what we cast. The strip under it (y 870 to 1080):
+// our wizard at the left, the rivals beside. The right column (640 wide): Torin with his target, then the Info panel: its screens (the
+// Cities, the Astrologer, the pictures) one at a time, a new one every 3 seconds (the address's step), chosen by the clock. It asks the server for stream_sheet/LANE.json and stream_data.json every 3 seconds,
+// stream_info/LANE/list.json every 15, and for the art; nothing else (no picture, no admin data).
+/* (WIZCARDS, his words of 10 December 2026: one card of the stream's bottom strip, a rival's (a card of the sheet's "mirror") or ours
+   (the sheet's "us", ours true): the gem, gold and mana under it, the name; for a rival in play his relations and treaties, for a defeated
+   or banished one the word of his state in their place; our own card has the fame instead; the book spines, no text naming the books; the
+   global spells in two columns (past four: the first three and "+N more"); the heroes, a small picture each with the class beside it) */
+// (the seconds each Info screen stands: the address's &step=N, which stream.py fills from its PANEL_SECONDS; with none or a wrong one, 3)
+var STREAM_STEP_DEFAULT_MS = 3000;
+function streamStepMs(search) { var m = /[?&]step=(\d+(?:\.\d+)?)(?:&|$)/.exec(search || ""), v = m ? Math.round(parseFloat(m[1]) * 1000) : 0; return v >= 1000 && v <= 60000 ? v : STREAM_STEP_DEFAULT_MS; }
+var BANNER_COLOURS = ["#4a86e8", "#4caf50", "#a86bd6", "#e05a4f", "#e8c43c"];     // (blue, green, purple, red, yellow: the banners' own order)
+function streamCard(m, ours, fame, nodes, cities) {
+  function pic(src, cls, alt) { var i = el("img", "pix " + cls); i.alt = alt || ""; i.src = src; return i; }
+  function line(body, label, text, cls) { var d = el("div"); d.appendChild(el("span", "lab", label + " ")); d.appendChild(el("span", cls || null, text)); body.appendChild(d); }
+  var out = !ours && m.status !== "In play", big = !ours || FACE_BIG;      /* (ONEFACE) */
+  var card = el("div", "scard" + (big ? " big" : "") + (ours ? " ours" : "") + (out ? " gone" : "") + (!ours && m.treaty === "War" ? " atwar" : ""));
+  var top = el("div", "stop"), face = el("div", "mface"), body = el("div", "mbody");
+  if (m.cracked) face.appendChild(pic("art/gem_broken.png", "mgem", m.name));
+  else if (m.gem != null) face.appendChild(pic(ours && m.gem >= 0 && m.gem < 5 ? "art/talk_merlin_" + m.gem + ".png" : "art/lilwiz_" + m.gem + ".png", "mgem", m.name));      /* (a changed picture gets a new name: the stream's browser keeps an old one for a day. LIPS, his words of 16 December 2026: our Merlin's face is the game's own talking picture, at rest; the stream program lays the moving mouth on it) */
+  var purse = el("div", "mpurse");      /* (his words of 16 December 2026: gold and mana on one line below the treaties and the nodes) */
+  /* (his words of 17 December 2026: centered, with "the gold pile and mana reserve icons from the right hand summary in game": cut from the game's own panel, twice as large; they name themselves) */
+  /* (ONEFACE: on a large card the purse is the last line beside the picture: the game's small coin and crystal, and 10,000 or more as "12k") */
+  (big ? [["Gold", m.gold, "art/res_gold.png", "sgold"], ["Mana", m.mana, "art/res_mana.png", "smana"]]
+       : [["Gold", m.gold, "art/panel_gold.png", "pgold"], ["Mana", m.mana, "art/panel_mana.png", "pmana"]]).forEach(function (q) {
+    if (q[1] == null) return;
+    var rs = el("span", "mres"); rs.appendChild(pic(q[2], q[3], q[0])); rs.appendChild(document.createTextNode(big ? purseText(q[1]) : q[1])); purse.appendChild(rs);
+  });
+  var nrow = el("div", "nrow");
+  nrow.appendChild(el("span", "name", m.name || "?"));
+  if (ours) { var fm = el("span", "sfame"); fm.appendChild(pic("art/sp_45.png", "", "fame")); fm.appendChild(document.createTextNode(fame == null ? "–" : String(fame))); nrow.appendChild(fm); }
+  body.appendChild(nrow);
+  /* (PAGELOOK round 5, his words of 11 December 2026, about 23:55: "for the other wizard mirrors, put the books above relations and
+     treaties": the book spines right under the name, then the relations and treaties, or a defeated or banished one's state) */
+  var shelf = el("div", "mshelf");
+  (m.spines || []).forEach(function (n) { shelf.appendChild(pic("art/book_" + n + ".png", "mbook", "")); });
+  if ((m.spines || []).length) body.appendChild(shelf);
+  if (out) body.appendChild(el("div", "state", m.status));
+  /* (MOODWORD and TREATYICON, his words of 17 December 2026, 21:01: "remove 'relations' and just put the adjective (aka Restless)"; "Remove
+     'treaties' and just put the icons from the actual in game page (colored crossed swords or alliance or pact symbol)": the mood word alone, then the
+     game's own picture of the treaty, as its Magic screen draws it (live.mirror_of's treaty_pic); no picture for no treaty) */
+  else if (!ours) {
+    var rel = el("div", "srel"); rel.appendChild(el("span", "smood", m.mood == null ? "–" : m.mood));
+    if (m.treaty_pic != null) rel.appendChild(pic("art/treaty_" + m.treaty_pic + ".png", "streaty", m.treaty));
+    body.appendChild(rel);
+  }
+  top.appendChild(face); top.appendChild(body); card.appendChild(top);
+  if (purse.childNodes.length && !big) card.appendChild(purse);
+  /* (PAGELOOK, his words of 11 December 2026: no overland enchantments on the cards; ours shows what we cast where they stood.
+     Round 5, his words of about 23:55: "put casting and nodes melded in the [t]op section under my books. the middle section of my
+     mirror can go away then": both in the top section under the books; nothing left between it and the heroes) */
+  if (ours) {
+    /* (MIRRORCAST, his words of 17 December 2026, 20:4x: "remove the Casting section from my wizards mirror since it's already moved up in the
+       upper right": our card no longer shows the casting; the line at the top right says it) */
+    /* (round 4: the nodes melded, the game memory's count; nothing when it cannot be read) */
+    if (nodes != null) { var nb = el("div", "snodes"); var nl = el("span", "lab", "Nodes"); nl.appendChild(el("span", "lm", " Melded")); nl.appendChild(document.createTextNode(": ")); nb.appendChild(nl); nb.appendChild(document.createTextNode(String(nodes))); body.appendChild(nb); }
+    /* (CITYLINE, his words of 18 December 2026: "add "Cities" under my Nodes on my mirror": the towns we hold, our sheet's towns (the same turn picture); none known: no line) */
+    if (typeof cities === "number") { var cy = el("div", "snodes stowns"); cy.appendChild(el("span", "lab", "Cities: ")); cy.appendChild(document.createTextNode(String(cities))); body.appendChild(cy); }
+  }
+  if (big && !ours && typeof m.known_towns === "number" && !(out && m.known_towns === 0)) { var kc = el("div", "sknown"); kc.style.whiteSpace = "nowrap"; kc.appendChild(el("span", "lab", "Cities: "));      /* (CITYLINE: "remove "Known" and just put "Cities"") */ kc.appendChild(document.createTextNode(String(m.known_towns))); body.appendChild(kc); }      /* (KNOWNTOWNS, his words of 17 December 2026, 21:06: "Any extra space now in the mirror section above the golden mana put 'Known cities: x' of course only show the cities that we have uncovered discovered naturally": live.mirror_of's known_towns, his towns on squares we have seen; none when the picture cannot tell, nor for a fallen rival with none) */
+  if (purse.childNodes.length && big) body.appendChild(purse);
+  var hbox = el("div", "sheroes");
+  (m.heroes || []).slice(0, 6).forEach(function (h) {
+    var c = el("div", "hero");
+    if (h.portrait != null) c.appendChild(pic("art/portrait_" + h.portrait + ".png", "", h.class || h.unit_name));
+    c.appendChild(el("span", "hclass", h.class || h.unit_name || "?"));
+    hbox.appendChild(c);
+  });
+  card.appendChild(hbox);
+  return card;
+}
+/* (ONEFACE, his words of 17 December 2026, 20:19: one size for every picture; nothing grows or shrinks. fitBig, for a large card already on the
+   page: a purse too wide for its line gets the smallest coin and crystal; our card with words too tall for the picture's height gives up its nodes
+   line (the casting may need both of its lines)) */
+var FACE_BIG = /[?&]face=big(?:&|$)/.test(location.search);      /* (ours: only when the stream program can lay Merlin's moving mouth on the large picture: it says so in the address) */
+function purseText(n) { var v = Number(n); return v >= 10000 ? Math.floor(v / 1000) + "k" : String(n); }
+function fitBig(card) {
+  if (!card.classList.contains("big")) return;
+  var pu = card.querySelector(".mpurse"), bd = card.querySelector(".mbody");
+  card.classList.remove("tiny", "nonodes");
+  if (pu && pu.scrollWidth > pu.clientWidth) card.classList.add("tiny");
+  var cs = card.querySelector(".scast");      /* (the casting cut at its foot by half a line or more: it takes the nodes' line as its third) */
+  if ((bd && bd.scrollHeight > bd.clientHeight + 3) || (cs && cs.scrollHeight > cs.clientHeight + 8)) card.classList.add("nonodes");
+}
+// (PAGELOOK, his word of 11 December 2026: the game time, how long the game on show has played: whole minutes as "2 h 05 min", "45 min")
+function playedText(min) {
+  var m = Math.floor(Number(min));
+  if (!(m >= 0)) return "";
+  var h = Math.floor(m / 60), r = m % 60;
+  return h ? h + " h " + (r < 10 ? "0" : "") + r + " min" : r + " min";
+}
+var TARGET_LINE = null;
+/* (PAGELOOK round 4, his words of 11 December 2026: "For target, if it's raiders, don't put (lair) and scouting report is irrelevant": an
+   errand that is no fight (a road, a look, a crossing, home): its name and steps; raiders: their units in brackets when known, the
+   steps, the victory; a town, a fortress, a lair, a node, a tower: the bracket only when it adds something (a town's owner), then the
+   scouting report) */
+function targetLine(tg) {
+  if (!tg || !tg.name) return "Target: none";
+  var t = "Target: " + tg.name, st = tg.steps != null ? ", " + tg.steps + (tg.steps === 1 ? " step" : " steps") : "";
+  var won = tg.win != null ? ", " + tg.win + "% victory" : "", d = tg.defenders && tg.defenders.length ? tg.defenders.join(", ") : null;
+  if (tg.what === "way") return t + st;
+  if (tg.what === "now") return t + st + won;      /* (TARGETNOW: the errand's own target, of another name than the old one: its steps and chance, no report) */
+  if (tg.what === "raiders") return t + (d ? " (" + d + ")" : "") + st + won;
+  if (tg.kind) t += " (" + tg.kind + ")";
+  t += st;
+  t += ", " + "Scouting Report: " + (d || "not yet seen");
+  return t + won;
+}
+/* (the letters' sizes in px of the cards: SOFAR 28 down to 20, never under; NEWCOMER 28 down to 22; LASTTALE's sentences 34 down to 28) */
+var TALE_SIZES = [36, 24];      /* (GAMEFONT: whole multiples of the game's dots) */
+/* (PAIRTURN, his words of 17 December 2026, 22:08: "Torin's card can become part of a rotating view just like the section below it already rotates"; 22:31: "the
+   current 'torin' section is the 'middle'. ... I don't think we need any other heroes to be shown except torin. I'm asking you to propose pairs: middle and bottom
+   complementary screens"; 22:41: "review its pairturn, update with any suggestions, and implement": the place between the top box and the bottom box is one
+   rotating section, its page chosen from the bottom's screen of the same clock step: Armies -> Torin, Cities -> the Autopilot decisions (TURNBACK; Our towns
+   before), Magic -> Magic (the enchantments), Apprentice -> Research, Historian -> The story so far, Astrologer -> Battles, any other picture -> Torin; a page with nothing to show, and
+   every page while Torin fights, -> Torin. PURE, tested under node (test_pairturn.py). PAIR_PX: the heights in px the rows are counted by, in the stream's
+   letters (a line of the 20 px letters is 20 px high, of the small ones 16): a town 36 (two lines), its threat 34 more (two lines and 2 above), 6 between
+   rows, a node 52 (three lines), a battle 36, a row of spells 20, a line of a list's heading 26 (with the 6 under it; 8 more above it)) */
+var PAIR_PX = {town: 36, threat: 34, gap: 6, node: 52, fight: 36, spell: 20, head: 26};
+/* (POWERLINE, his words of 18 December 2026: "In the top section, above Casting: Put Power: x , Research: x, and Skill: x( using the same font from the Magic
+   Screen) and all on the sam eline. same size font as Casting. Try to keep this up to date whenever changes are made or every turn"; then "Don't do percents.
+   Do numbers. and drop power, just put mana, research, and skill"): the three figures under the game's Magic screen staves, without a new picture: the log's
+   newest POWER turn line (stream_power/LANE.json) and the newest turn picture's sheet -> [["Mana:", MP], ["Research:", RP], ["Skill:", SP]] or null (no line).
+   MP and SP: the line's power to mana (before any upkeep, as the screen's MP) and to skill. RP: as the game counts it (home\autopilot\decide.py,
+   _mastery_research_rate, research_bonus, SAGE_POINTS): the power to research, the towns' research and each Sage hero's 3 a level (a Super Sage 4.5; the
+   stored level is 0-based, so level + 1), together raised by 10 in 100 for each book past the seventh of the realm of the spell in research (Arcane none;
+   retorts not counted: our wizard has none), rounded down. Checked against the Magic screen's pictures of six turns of six games (test_power.py,
+   fixtures\power_sheets.json): all three figures equal. No line, no sheet of this game, or a figure that is no whole number from 0 up: null. PURE, tested
+   under node) */
+/* (his words of 18 December 2026: Power back, on the far left, in a colour of its own: the log's power a turn) PURE, tested under node */
+function powerLead(pw) {
+  return pw && typeof pw.base === "number" && isFinite(pw.base) && pw.base >= 0 && Math.floor(pw.base) === pw.base ? ["Power:", String(pw.base)] : null;
+}
+function powerLine(pw, sh) {
+  function whole(v) { return typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v; }
+  if (!pw || !whole(pw.mana) || !whole(pw.research) || !whole(pw.skill) || !sh || !Array.isArray(sh.towns)) return null;
+  if (whole(pw.turn) && whole(sh.turn) && Math.abs(sh.turn - pw.turn) > 2) return null;      /* (the one review: a line and a turn picture far apart are not mixed) */
+  if (!Array.isArray(sh.heroes || []) || !Array.isArray((sh.us && sh.us.books) || [])) return null;      /* (the one review: never a throw into the page's tick) */
+  var rp = pw.research, i, t;
+  for (i = 0; i < sh.towns.length; i++) { t = sh.towns[i] && sh.towns[i].research; if (whole(t)) rp += t; }
+  (sh.heroes || []).forEach(function (h) {
+    var tr = h && Array.isArray(h.traits) ? h.traits : [], k = tr.indexOf("Super Sage") >= 0 ? 4.5 : tr.indexOf("Sage") >= 0 ? 3 : 0;
+    if (k && h.present && whole(h.level)) rp += Math.floor(k * (h.level + 1));
+  });
+  var realm = sh.book && sh.book.research && sh.book.research.realm, books = 0;
+  ((sh.us && sh.us.books) || []).forEach(function (b) { if (b && b[0] === realm && whole(b[1])) books = b[1]; });
+  var tenths = realm && realm !== "Arcane" ? Math.max(0, books - 7) : 0;
+  return [["Mana:", String(pw.mana)], ["Research:", String(Math.floor(rp * (10 + tenths) / 10))], ["Skill:", String(pw.skill)]];
+}
+/* (WIDEMIDDLE, his words of 18 December 2026: "expand the middle pane to take up the usable space where possible. The Spells I Know is very small, for example,
+   you could make that font bigger"): the spells we know on the Research page in the largest of the game's letters (whole multiples of its dots, GAMEFONT) at
+   which every name fits whole in its column and every row in the room: from Pix4 at 48 px down to Pix2 at 20 px, 1 to 4 columns, as few columns as the
+   room's rows allow. SPELL_FITS: the sizes, the largest first, each with its row's height. spellFit: the count of spells, the room's height and width (px),
+   the widest name's width at each size (px, measured by the page) and the size to begin from -> {k, px, row, face, cols, rows, cell} or null when none fits
+   (then the small letters and "+N more" as before). A name's cell holds the realm's square (15 px) and the name; columns 12 px apart. PURE, tested under node) */
+var SPELL_FITS = [{px: 48, row: 50, face: "Pix4"}, {px: 36, row: 38, face: "Pix4"}, {px: 30, row: 32, face: "Pix2"}, {px: 24, row: 26, face: "Pix4"}, {px: 20, row: 22, face: "Pix2"}];
+function spellFit(n, roomH, boxW, widest, from) {
+  if (!n || !(roomH > 0) || !(boxW > 0) || !widest) return null;
+  for (var k = from || 0; k < SPELL_FITS.length; k++) {
+    var f = SPELL_FITS[k], most = Math.floor(roomH / f.row);
+    if (most < 1) continue;
+    var cols = Math.max(1, Math.ceil(n / most));
+    if (cols > 4) continue;
+    var cell = Math.floor((boxW - 12 * (cols - 1)) / cols);
+    if (typeof widest[k] !== "number" || widest[k] + 15 > cell) continue;
+    return {k: k, px: f.px, row: f.row, face: f.face, cols: cols, rows: Math.ceil(n / cols), cell: cell};
+  }
+  return null;
+}
+function capFirst(s) {
+  s = String(s == null ? "" : s);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function pairOf(sc) {
+  if (!sc) return "torin";
+  var n = sc.kind === "pic" && sc.p ? sc.p.name : sc.kind;
+  return {cities: "why", magic: "magic", apprentice: "research", historian: "sofar", astro: "battles", astrologer: "battles"}[n] || "torin";      /* (TURNBACK: the decisions in Our towns' place) */
+}
+function pairChoose(want, fight, has) {
+  if (fight) return "torin";
+  return want !== "torin" && has && has[want] ? want : "torin";
+}
+/* (TURNBACK, his words of 18 December 2026, 21:40: "go back to rotating the middle and bottom tiles like you were before. you can leave Autopilot
+   Decisions on rotation"; of 15:58: "Make the Decisions pane linger longer, it's too fast to read"): the step whose middle page is the decisions is held
+   for two steps of the clock (the same screen twice in a row), when there are decisions (has.why). PURE, tested under node (test_turnback.py)) */
+function lingerSteps(base, has) {
+  var out = [];
+  var l = (base || []).filter(function (sc) { return !!sc; });
+  l.forEach(function (sc, i) {      /* (the review: of several Cities pages in a row only the last is held, not every one) */
+    out.push(sc);
+    if (has && has.why && pairOf(sc) === "why" && !(i + 1 < l.length && pairOf(l[i + 1]) === "why")) out.push(sc);
+  });
+  return out;
+}
+function stepKey(sc) {      /* (a step's own name: the same screen held a second step is not drawn again, its picture not asked again) */
+  if (!sc) return "";
+  return JSON.stringify([sc.kind, sc.p ? sc.p.name : null, sc.page != null ? sc.page : null, sc.pages != null ? sc.pages : null]);
+}
+/* (SPELLBARS, his words of 18 December 2026, 21:40: "On the top, below Casting and Researching, can you put a thin lore-friendly progress bar for each
+   (each half of the screen)"): the share already put into the spell being cast (mana) and into the spell being researched (research points), 0 to 100,
+   with the spell's realm for its colour. oc: the spell the log names now (ONTIME), when it is another than the sheet's, it was just entered: empty. Nothing
+   cast or researched: an empty frame (fill 0, no realm); nothing known (no sheet, no wizard, no book): null, no bar. PURE, tested under node) */
+function spellBars(sh, oc) {
+  function realmOf(name) {
+    var l = (sh && sh.book && sh.book.spells) || [];
+    for (var i = 0; i < l.length; i++) if (l[i] && l[i][0] === name) return l[i][1] || null;
+    return null;
+  }
+  function share(left, cost) {
+    if (typeof left !== "number" || typeof cost !== "number" || cost <= 0) return 0;
+    var done = cost - left;
+    if (done <= 0) return 0;
+    return Math.max(1, Math.min(left > 0 ? 99 : 100, Math.round(100 * done / cost)));      /* (the review: full only when nothing is left) */
+  }
+  var out = {cast: null, research: null};
+  if (sh && sh.us) {
+    var c = sh.us.casting;
+    if (oc != null && oc !== (c && c.name)) out.cast = {fill: 0, realm: realmOf(oc)};
+    else if (!c || !c.name) out.cast = {fill: 0, realm: null};
+    else out.cast = {fill: share(c.left, c.cost), realm: realmOf(c.name)};
+  }
+  if (sh && sh.book) {
+    var q = sh.book.research;
+    out.research = q && q.name ? {fill: share(q.left, q.cost), realm: q.realm || null} : {fill: 0, realm: null};
+  }
+  return out;
+}
+/* (our towns as rows: the threatened first (the guard falls, then barely holds, then the nearest), each beside its town (the capital's on the town marked capital);
+   a threatened town not in the sheet keeps its row; then the rest in the order given) */
+function townRows(towns, threats) {
+  var th = (threats || []).filter(function (x) { return x; }).map(function (x, i) { return {x: x, i: i}; });
+  function rank(g) { return !g.holds ? 0 : g.thin ? 1 : 2; }
+  th.sort(function (a, b) { return rank(a.x) - rank(b.x) || (a.x.turns || 0) - (b.x.turns || 0) || a.i - b.i; });
+  var used = [], rows = [];
+  th.forEach(function (o) {
+    var g = o.x, t = null;
+    (towns || []).forEach(function (w) { if (!t && w && used.indexOf(w) < 0 && (g.capital ? w.capital : w.name === g.town)) t = w; });
+    if (t) used.push(t);
+    rows.push({name: t ? t.name || "?" : g.town || "Our capital", town: t, threat: g});
+  });
+  (towns || []).forEach(function (w) { if (w && used.indexOf(w) < 0) rows.push({name: w.name || "?", town: w, threat: null}); });
+  return rows;
+}
+function townPages(rows, room) {
+  var pages = [], cur = [], h = 0;
+  (rows || []).forEach(function (r) {
+    var rh = PAIR_PX.town + (r.threat ? PAIR_PX.threat : 0), add = cur.length ? PAIR_PX.gap + rh : rh;
+    if (cur.length && h + add > room) { pages.push(cur); cur = []; h = 0; add = rh; }
+    cur.push(r); h += add;
+  });
+  if (cur.length) pages.push(cur);
+  return pages;
+}
+function threatWords(th, mirror) {
+  var who = null, u = String(th.units || "something"), o = th.ours || ["?", "?"], t = th.theirs || ["?", "?"];
+  (mirror || []).forEach(function (m) { if (m && th.owner != null && m.owner === th.owner && m.name) who = m.name; });
+  if (th.stacks > 1) u += " in " + th.stacks + " stacks";
+  var say = (who ? who + "'s " + u.replace(/^an? /, "") : u) + ", " + th.turns + (th.turns === 1 ? " turn" : " turns") + " away";
+  var cls = !th.holds ? "falls" : th.thin ? "thin" : "holds";
+  return {say: capFirst(say), guard: (cls === "falls" ? "The guard falls: " : cls === "thin" ? "The guard barely holds: " : "The guard holds: ") + "ours " + o[0] + " of " + o[1] + " left, theirs " + t[0] + " of " + t[1], cls: cls};
+}
+function nodeWords(n) {
+  var odds = n.worst != null ? "Worst " + n.worst + " in 100" + (n.guard ? ": " + n.guard : "") : n.chance != null ? "His chance " + n.chance + " in 100" : "";
+  return {name: capFirst(n.name || n.kind || "a node"), say: capFirst(n.say || ""), odds: odds};
+}
+function fightWords(f) {
+  var place = f.place || "";
+  var left = "Turn " + f.turn + ": " + (f.kind === "defence" ? (/^in the open/.test(place) ? "defence " + place : "defence of " + (place || "a town")) : "attack on " + (place || "a place"));
+  var sub = [];
+  if (f.against) sub.push("against " + f.against);
+  if (f.odds != null) sub.push("odds " + f.odds + " in 100");
+  if (f.lost != null) sub.push(f.lost ? "we lost " + f.lost : "no losses");
+  return {left: left, right: {won: "Won", lost: "Lost", stands: "Held"}[f.outcome] || "Over", sub: capFirst(sub.join(" · "))};
+}
+/* (the nodes that fit under the enchantments (enchH px), under the line of the nodes held; the spells that fit under the research (resH px), four a row, the last
+   cell "+N more" when they do not all fit) */
+function nodeCount(room, enchH, n) {
+  var k = Math.floor((room - enchH - 8 - PAIR_PX.head + PAIR_PX.gap) / (PAIR_PX.node + PAIR_PX.gap));
+  return Math.max(0, Math.min(n || 0, k));
+}
+function spellRows(room, resH, n) {
+  var most = Math.floor((room - resH - 8 - PAIR_PX.head) / PAIR_PX.spell), need = Math.ceil((n || 0) / 4);
+  if (!n || most <= 0) return {rows: 0, shown: 0};
+  return need <= most ? {rows: need, shown: n} : {rows: most, shown: most * 4 - 1};
+}
+function streamStart() {
+  var qs = location.search, qm = /[?&]lane=(\d+)/.exec(qs), want = qm ? parseInt(qm[1], 10) : null, SD = null, cur = null, lastSheet = "", NODES_SHOWN = null, INFO = [], infoI = -1, infoOn = false, infoShown = false, SOFAR = null, infoCard = "";
+  var root = el("div"); root.id = "stream";
+  var bar = el("div", "streamstatus"), right = el("div", "streamright"), strip = el("div", "streamstrip");
+  var cells = {};
+  function cell(k, tag, cls, text) { var sp = el(tag, cls, text); cells[k] = sp; bar.appendChild(sp); return sp; }
+  // (LASTWORD, his words of 16 December 2026: no title, no turn and no win chance here: the comment stands, then the build and the game time)
+  cell("build", "span", "build", "").hidden = true;
+  cell("played", "span", "played", "").hidden = true;
+  var binfo = el("div", "binfo"); binfo.appendChild(cells.build); binfo.appendChild(cells.played); bar.appendChild(binfo);
+  var boxes = {};
+  /* (his words of 17 December 2026: "On the right side put the turn and win rate on the top right, above torin") */
+  var win = el("div", "swin"), winbox = el("div", "stbox swinbox");
+  var winturn = el("div", "sturn"), TURN_SHOWN = null;
+  var winspell = el("div", "wspell"), SPELL_SHOWN = null; winspell.hidden = true;
+  var winbars = el("div", "wbars"), barCast = el("div", "wbar wbc"), barRes = el("div", "wbar wbr"); winbars.hidden = true;      /* (SPELLBARS: under the Casting line) */
+  barCast.appendChild(el("i")); barRes.appendChild(el("i")); winbars.appendChild(barCast); winbars.appendChild(barRes);
+  var wingoal = el("div", "wspell wgoal"); wingoal.hidden = true;
+  var winpower = el("div", "wspell wpower"), POWER_SHOWN = null, POWERF = null; winpower.hidden = true;      /* (POWERLINE: above the casting) */
+  win.appendChild(winbox); right.appendChild(win);
+  right.appendChild(el("div", "sthead", "Torin")); boxes.torin = el("div", "stbox"); right.appendChild(boxes.torin);
+  boxes.torin.appendChild(document.getElementById("torin"));
+  // (his word: "put the overland enchantments there (update every turn if possible)": ours, from the newest turn picture's sheet)
+  var enchhead = el("div", "sthead srothead"), enchname = el("span", null, "Overland enchantments"), enchdots = el("span", "dots"), ench = el("div", "stbox srot senchant");
+  enchhead.appendChild(enchname); enchhead.appendChild(enchdots);
+  right.appendChild(enchhead); right.appendChild(ench);
+  /* (PAIRTURN: the middle: the heading over Torin's card names the page shown; Torin's card, or one box of another page from under the top box down to the
+     bottom box's heading; the small rotating box (TURNABOUT) is no longer drawn here: its pages live on in Our towns, Magic and Research) */
+  var midhead = boxes.torin.previousSibling, midbox = el("div", "stbox pmid"), PAIR_SC = null, PAIR_KEY = "", PAIRDATA = null, PAIR_ASKED = false, PAIR_SHEET = null, PAIR_SHEETN = 0, WHY = [];
+  midbox.style.display = "none"; right.insertBefore(midbox, enchhead);
+  enchhead.style.display = ench.style.display = "none";
+  /* (PAGELOOK round 5: the Win Probability, right above the rotating screen: the big figure, the arithmetic in words (winWords)) */
+  var infopanel = el("div", "sinfo"), infohead = el("div", "sthead", "Cities"), infobox = el("div", "stbox streaminfo"), infoimg = el("img", "pix"), infoscr = el("div");
+  infoimg.alt = ""; infobox.appendChild(infoscr); infobox.appendChild(infoimg); infopanel.appendChild(infohead); infopanel.appendChild(infobox); right.appendChild(infopanel);
+  infopanel.hidden = true;
+  var ourbox = el("div"); ourbox.id = "ourcard";
+  var mirrorbox = document.getElementById("mirror");
+  var sepbox = el("div", "streamsep");
+  strip.appendChild(ourbox); strip.appendChild(sepbox); strip.appendChild(mirrorbox);
+  root.appendChild(bar); root.appendChild(strip); root.appendChild(right); document.body.appendChild(root);
+  var oddsbox = el("div", "sodds"), ODDS_SHOWN = null; oddsbox.hidden = true; root.appendChild(oddsbox);      /* (QUICKBATTLEODDS: over the game picture's upper left) */
+  // THE NARRATOR (step a): one sentence at a time, chosen by the server from the clock (stream_narration/LANE.json: "caption"); the page keeps nothing
+  var cap = el("div", "streamcaption"); cap.hidden = true; root.appendChild(cap);
+  function fitCap() {
+    var bld = cells.build.hidden && cells.played.hidden ? null : binfo;   /* (the strip ends where the build's text begins: it is never covered) */
+    if (bld) { var bx = bld.getBoundingClientRect().left - root.getBoundingClientRect().left; if (bx > 300) cap.style.width = Math.floor(bx - 14) + "px"; }
+  }
+  var CAPGAME = null;
+  function capGame(g) {      /* (another game has begun: the last game's last comment goes) */
+    if (g == null) return;
+    if (CAPGAME !== null && g !== CAPGAME) { cap.hidden = true; cap.textContent = ""; cap.classList.remove("head"); root.classList.remove("capon"); }
+    CAPGAME = g;
+  }
+  function caption(txt, head) {      /* (the one place that decides what the strip shows: a headline of a big event (gold capitals), else the sentence, else nothing) */
+    if (cardOn) { cap.hidden = true; cap.textContent = ""; cap.classList.remove("head"); root.classList.remove("capon"); return; }     /* (the closing card shows: no caption under it) */
+    if (head) txt = head;
+    if (!txt) return;      /* (LASTWORD, his words of 16 December 2026: "leave up the last written comment/narration": nothing new to say: the last one stands) */
+    if (head) cap.classList.add("head"); else cap.classList.remove("head");
+    cap.textContent = ""; var cd = el("div"); cd.appendChild(el("span", null, txt)); cap.appendChild(cd); cap.hidden = false; root.classList.add("capon");
+    fitCap(); sizeCap();
+  }
+  function sizeCap() {
+    var sizes = cap.classList.contains("head") ? [48, 36, 24] : [36, 24], i = 0;       /* (the largest size at which the sentence stands in one or two lines, never cut) */
+    do { cap.style.fontSize = sizes[i] + "px"; cap.style.lineHeight = (sizes[i] === 24 ? 23 : sizes[i] - 2) + "px"; i++; } while (i < sizes.length && (cap.scrollHeight > cap.clientHeight + 1 || cap.firstChild.offsetHeight > cap.clientHeight + 1 || cap.scrollWidth > cap.clientWidth + 1));
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load('24px "Pix4"').then(function () { if (!cap.hidden) sizeCap(); }).catch(function () { });
+  function narrate() {
+    if (cur == null) return;
+    fetch("stream_narration/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) { var h = d && !d.caption && !d.headline && typeof d.held === "string" ? d.held : ""; caption(h && !d.held_head ? h : (d && typeof d.caption === "string" ? d.caption : ""), h && d.held_head ? h : (d && typeof d.headline === "string" ? d.headline : "")); }).catch(function () { caption("", ""); });
+  }
+  // THE CLOSING CARD (CLOSECARD): asked for on the caption's clock (stream_closing/LANE.json: "show" true only while the card is current); the page keeps nothing
+  var cardwrap = el("div", "streamcardwrap"), card = el("div", "streamcard"), cardOn = false, cardKey = "";
+  cardwrap.hidden = true; cardwrap.appendChild(card); root.appendChild(cardwrap);
+  function showCard(d) {
+    if (!(d && d.show === true && typeof d.title === "string" && d.title)) {
+      if (cardOn) { cardOn = false; cardwrap.hidden = true; card.textContent = ""; cardKey = ""; }
+      return;
+    }
+    var key = JSON.stringify([d.title, d.lines]);
+    if (key !== cardKey) {
+      card.textContent = ""; card.appendChild(el("div", "ctitle", d.title));
+      (Array.isArray(d.lines) ? d.lines : []).slice(0, 4).forEach(function (x) { if (typeof x === "string" && x) card.appendChild(el("div", "cline", x)); });
+      cardKey = key;
+    }
+    cardOn = true; cardwrap.hidden = false;
+    cap.hidden = true; cap.textContent = ""; root.classList.remove("capon");          /* (the caption strip stays hidden while the card shows) */
+    cap.classList.remove("head");                                                      /* (and no headline either) */
+  }
+  function closing() {
+    if (cur == null) return;
+    fetch("stream_closing/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(showCard).catch(function () { showCard(null); });
+  }
+  // THE BOX BETWEEN TWO GAMES (LASTTALE): stream_between/LANE.json; while "show" is true it covers the right column above y 830; a fault or no answer: nothing
+  var tale = el("div", "lktale"), taleKey = "";
+  tale.hidden = true; root.appendChild(tale);
+  var stage = el("div", "lkstage"), stageKey = "";      /* (NOBLANK) */
+  stage.hidden = true; root.appendChild(stage);
+  function showStage(s) {
+    var ok = s && typeof s.title === "string" && s.title, lines = ok && Array.isArray(s.lines) ? s.lines.filter(function (x) { return typeof x === "string" && x; }).slice(0, 3) : [];
+    if (!ok) { if (stageKey !== "") { stage.hidden = true; stage.textContent = ""; stageKey = ""; } return; }
+    var key = JSON.stringify([s.title, lines]);
+    if (key === stageKey && !stage.hidden) return;
+    stageKey = key; stage.textContent = ""; stage.hidden = false;
+    stage.appendChild(el("div", "lkh", s.title));
+    lines.forEach(function (x, i) { stage.appendChild(el("div", i === lines.length - 1 && lines.length > 1 ? "lkn" : "lks", x)); });
+    for (var zi = 0; zi < TALE_SIZES.length; zi++) {      /* (the largest size at which all stands; GAMEFONT: whole multiples of the game's dots) */
+      stage.style.fontSize = TALE_SIZES[zi] + "px"; stage.style.lineHeight = (TALE_SIZES[zi] === 36 ? 40 : 28) + "px";
+      if (stage.scrollHeight <= stage.clientHeight + 1) break;
+    }
+  }
+  function showTale(d) {
+    try { showStage(d && d.stage); } catch (e) { }
+    var ok = d && d.show === true && typeof d.title === "string" && d.title;
+    ourbox.style.visibility = sepbox.style.visibility = mirrorbox.style.visibility = ok ? "hidden" : "";      /* (NOTELLER: nor a rival's of the war that ended) */
+    infopanel.style.visibility = ok ? "hidden" : "";          /* (M4: the rotating screen is hidden while the box stands: no strip of it between the box (y 830) and the plate (y 840)) */
+    if (!ok) { if (taleKey !== "") { tale.hidden = true; tale.textContent = ""; taleKey = ""; } return; }
+    var lines = (Array.isArray(d.lines) ? d.lines : []).filter(function (x) { return typeof x === "string" && x; }).slice(0, 4), tally = typeof d.tally === "string" ? d.tally : "";
+    var key = JSON.stringify([d.title, lines, tally]);
+    if (key === taleKey && !tale.hidden) return;
+    taleKey = key; tale.textContent = ""; tale.hidden = false;
+    tale.appendChild(el("div", "lkh", d.title));
+    lines.forEach(function (x) { tale.appendChild(el("div", "lks", x)); });
+    if (tally) tale.appendChild(el("div", "lkt2", tally));
+    tale.appendChild(el("div", "lkn", "Next: a brand-new world."));
+    for (var zi = 0; zi < TALE_SIZES.length; zi++) {      /* (the largest size at which all stands) */
+      tale.style.fontSize = TALE_SIZES[zi] + "px"; tale.style.lineHeight = (TALE_SIZES[zi] === 36 ? 40 : 28) + "px";
+      if (tale.scrollHeight <= tale.clientHeight + 1) break;
+    }
+  }
+  var NOW_KEY = "";
+  function streamNow() {      /* (ONTIME: the log's facts of this moment, every tick; a change draws the casting, our card, Torin and the target again) */
+    if (cur == null) return;
+    fetch("stream_now/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {
+      var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0];
+      NOWF = d && d.lane === cur && d.game != null && !(r && r.game != null && String(r.game) !== String(d.game)) ? d : null;
+      FALLEN = noteFallen(FALLEN, NOWF);      /* (CRACKNOW) */
+      var key = NOWF ? JSON.stringify([NOWF.casting, NOWF.torin_spells, NOWF.fight, NOWF.taken, NOWF.errand]) : "";      /* (TARGETNOW: the errand too) */
+      if (key === NOW_KEY) return;
+      NOW_KEY = key; SPELL_SHOWN = null;
+      if (SHEET) { drawTorin(); drawOurs(); drawMirror(); }
+      status();
+    }).catch(function () { });
+  }
+  function streamPower() {      /* (POWERLINE: the log's newest POWER turn line, every tick; another lane's or another game's answer: no line) */
+    if (cur == null) return;
+    fetch("stream_power/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {
+      var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0];
+      POWERF = d && d.lane === cur && d.game != null && !(r && r.game != null && String(r.game) !== String(d.game)) ? d : null;
+      drawPower();
+    }).catch(function () { });
+  }
+  function between() {
+    if (cur == null) return;
+    fetch("stream_between/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(showTale).catch(function () { showTale(null); });
+  }
+  function status() {
+    var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0], sh = SHEET && SHEET.lane === cur && SHEET.sheet;
+    capGame(r && r.game);
+    drawTurn(r && r.turn != null ? r.turn : null);      /* (his words of 16 December 2026: the turn stands above the Win Probability, no title and no win chance in the bar) */
+    var ch = SHEET && SHEET.lane === cur && SHEET.chance;         /* (the win chance: the server's reading of advice2\\win_chance.json, or the turn won) */
+    var bd = r && r.build;
+    cells.build.hidden = !bd; cells.build.textContent = bd ? "Build " + bd.commit + " · " + (bd.mdy || bd.date) + rateSaid(bd).replace(" · win rate", "\nWin rate") : "";
+    var pt = r && r.played != null ? playedText(r.played) : "";
+    cells.played.hidden = !pt; cells.played.textContent = pt ? "Game time " + pt : "";
+    if (!cap.hidden) { var cw = cap.style.width; fitCap(); if (cap.style.width !== cw) sizeCap(); }
+    drawWin(SHEET && SHEET.lane === cur ? (SHEET.sheet ? ch || null : undefined) : undefined); drawSpells();
+    var nd = r && r.nodes != null ? r.nodes : null;
+    if (nd !== NODES_SHOWN && SHEET) drawOurs();        /* (the nodes melded changed with no new sheet: our card again) */
+    var dturn = r && typeof r.turn === "number" ? r.turn : null;
+    var tl = SD ? goalNow(targetLine(errandTarget(r && r.target, NOWF && NOWF.errand, dturn)), dturn) : null;      /* (ONTIME; TARGETNOW: the errand laid over the target) */
+    drawOdds(battleOdds(NOWF, dturn));      /* (QUICKBATTLEODDS) */
+    if (tl !== TARGET_LINE) { TARGET_LINE = tl; drawGoal(tl); if (SHEET) { drawTorin(); } }
+    drawPower();      /* (POWERLINE: a new sheet changes the research figure) */
+    roomCheck();      /* (POWERLINE: the top box's height changed: what stands under it measured again) */
+  }
+  // (PIXTURN, his words of 17 December 2026, 10:41: "maybe it needs to be pixelated a little", "turn x - (in game date)": the letters of the game's own
+  //  title font dot for dot, each dot in the shade the game gives it (read from its town screen's title), the turn at 3 screen dots a dot, the date at 2)
+  var PIX = {"-": "...../...../...../...../...../55555", "0": "..8778../.535572./732..732/852..974/932..974/972..874/972..872/832..752/552..734/.52..72./..8558..", "1": "..57../.5472./54883./..782./..772./..372./..432./..372./.c772./542432/..575.", "2": ".8723../335.72./....852/....852/...c754/..7572./.73..../23...../24....4/7453325/3..345.", "3": "..3578../.228.72./.....852/.....852/.....757/....523./.....577/.....572/.27..754/3825.72./..5258..", "4": ".....3.../....447../...47837./..4.782../.4..772../54..372../74..432.7/844444475/....772.7/....773../...27835./..2..55..", "5": ".4234435/.737787./.3....../.3....../.2.4445c/.22..783/.....782/.....772/.73..372/2473.43./..7732..", "6": "...873../..83.733/.782..2./.772..../.372334c/.332.573/.344..72/.772..82/.773..53/22737.32/..32228.", "7": ".4234437/24377948/54...84./.....48./....48../...57.../..52..../.325..../.323..../.7723.../..77....", "8": "..8778../.53..72./732..732/852..748/.323443./872..528/772..772/532..752/552..734/.52..72./..8558..", "9": "..8733../.535753./732..787/852..384/.32..772/.8743272/..878722/.....722/.....777/...2373./..4373..", "B": ".32377339.../..772227449./...74.2.8549/...24.1..924/..822.1.784./.5572.1278../5..72.1..749/...72.2...84/...72.2...84/..a24.7..254/.a747.3379../a7..84959...", "d": "....c5../...877../....37../....47../..3c47../.3c322../47.c22../22..22../32..27../24..23../73.534.7/.72..27.", "s": "....../....../....../....../..338./.3c533/72..7./.833../...c74/3...82/77.c5./.233..", ":": ".../.../.../.../.../.73/.52/.../.../.73/.52/...", "%": ".873...72/72.72.72./72.7272../.873.72../....72.../...72..../..72.873./.7272.72./.72.72.72/72...873./.........", "A": "...92324...3/..23...53.4./.73..534232./c4..5.25973./87...93..37./82...39..38./.5793242237./...35....73./..352....72./.53.72..272./54...7229337/.8....7...7.", "D": ".32377339..../..772227449../...74.2.8549./...24.1..924./..822.1278847/.5572.1...824/5..72.1255923/...72.2...842/...72.2...77./..a24.7..25../.a747.3379.../a7..84959....", "F": ".......43./.8336a7323/3277757752/79..5.73.5/...54.74../..834.74../.3322.2222/35572.225b/5..72.22../...32.72../...42.32../...52.43../.5223.2.../....24....", "J": ".5234435.33/3737787.77./78....5.73./.7...54.74./.....34.74./.....22.22./...7272.22./..2..72.22./.....32.72./.....24.53./...3247.32./932525.743./4..732332../.....75....", "M": "...723....73.4/.523422..74729/2597277334774./4..72..74..24./...74..72..22./..332..72..72./.3252.2323.72./79.73..42..72./...32..4...22./..873.....873./.32543...32543/79.77...79.78.", "N": "..8334.9443../.32838229577./79.75.3...73./...73.7...74./...72.237774./...72.2...22./...52.327422./...73.2...22./...73.2...72./...32.4...32./..c773....73./..35.43...953", "O": "....722235.../..833275477../.737.7792878./c72..53.3.248/872..74.3.747/752..72.3.824/372..72.2.823/772..32.2.742/532..42.3.77./.77384..3838./..2728.2538../...5332278...", "S": "...87243..33./..724784433../.2848..833.../778249......./2.782222359../73.777552227./.73......8247/..7322235.824/....888777.23/.743.....2.42/74532..97537./4..93223227../.....75577...", "T": "...72325...../.523422237c.4/2597277223325/4..72.53.345./..c72.74...../..872.44...../..772.32...../..772.72...../..532.72...../...77.48...3./....272...3../.....53327...", "a": "......./......./......./......./.3337../277c24./.2..54./..2.52./.7.272./73..32./72..43./.378c25", "b": "..5c..../..778.../..73..../..74..../..74c3../..223c3./..22c.74/..22..22/..72..23/..32..42/7.435.37/.72..27.", "c": "....../....../....../....../..37../.3c533/72.c7c/82..../82...3/84..77/53.83./.233..", "e": "....../....../....../....../..338./.3c533/72..7c/72.7../827..3/74..77/53.83./.233..", "g": "....../....../....../....../.c3.84/.3c322/74..22/72..72/73..72/72..32/97c543/.25c73/....74/4..c47/.4287./..47..", "l": "..37../.272../5984../..74../..72../..52../..72../..82../..92../..94../..8397/...52.", "n": "........./........./........./........./.3...3.../372.353../.932.72../.b4..82../.82..82../.72..84../.72..53.2/..27..22.", "o": "....../....../....../....../..378./.28528/72..74/72..82/52..83/84..72/82.82./.233..", "p": "......../......../......../......../..83.33./.7742882/5.74..72/..84..72/..92..32/.792..44/..922.72/..82.278/..73..../..32..../..87..../...72...", "r": "....../....../....../....../.58c7./732422/.82..7/.94.../.c4.../.94.../.82.../..52..", "t": "..5.../853.../.72.../.72.5./8222../.72.../.84.../.93.../.84.../.74..4/.74.29/..77..", "u": "......../......../......../......../.3...3../872.772./.933.543/.b4..74./.82..72./.72.972./.729272./..27c.27", "v": "......../......../......../......../.7...2../724.524./.62..547/.92..52./.82..72./.73..37./..2.27../..72....", "y": "......../......../......../......../..3...3./.772.783/7c533.74/..94..74/..b2..84/..82.992/..729292/...27c92/......82/......73/..47..32/...4442."};
+  var PIXRAMP = {2: "#ffcb65", 3: "#ffcb24", 4: "#efa624", 5: "#df961c", 6: "#df961c", 7: "#cf8a18", 8: "#a66d1c", 9: "#795524", a: "#614524", b: "#493824", c: "#493824"};
+  var MONTHS3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dateOfTurn(t) { return MONTHS3[t % 12] + " " + (1400 + Math.floor(t / 12)); }
+  function pixWidth(text) { var w = 0; text.split("").forEach(function (c) { w += PIX[c] ? PIX[c].indexOf("/") + 1 : 5; }); return w; }
+  function drawTurn(t) {
+    var a = "Turn " + (t == null ? "-" : t), b = t == null ? "" : "- " + dateOfTurn(t);
+    if (a + b === TURN_SHOWN) return;
+    TURN_SHOWN = a + b; winturn.textContent = ""; winturn.title = a + (b ? " " + b : "");
+    var c = document.createElement("canvas"), base = 11, gap = b ? 12 : 0;      /* (the letters stand on row 11 of the font) */
+    c.width = pixWidth(a) * 3 + gap + pixWidth(b) * 2 + 3; c.height = 46;
+    var x = c.getContext("2d");
+    function put(text, left, k) {
+      [1, 0].forEach(function (shade) {
+        var at = left, top = 3 * base - k * base;
+        text.split("").forEach(function (ch) {
+          if (!PIX[ch]) { at += 5 * k; return; }
+          var rows = PIX[ch].split("/");
+          rows.forEach(function (row, y) { for (var i = 0; i < row.length; i++) if (row[i] !== ".") {
+            x.fillStyle = shade ? "#0b0703" : PIXRAMP[row[i]] || "#ffcb65"; x.fillRect(at + (i + shade) * k, top + (y + shade) * k, k, k); } });
+          at += (rows[0].length + 1) * k;
+        });
+      });
+    }
+    put(a, 0, 3); put(b, pixWidth(a) * 3 + gap, 2);
+    winturn.appendChild(c);
+  }
+  function drawOdds(txt) {      /* (QUICKBATTLEODDS: "Battle Odds: P%" drawn as drawTurn draws the turn: the title letters' own dots at 3 screen dots a dot, the same shades
+                                   and shadow; B, d, s, the colon and the percent sign are drawn in the manner of the others, the game's own were not at hand) */
+    if (txt === ODDS_SHOWN) return;
+    ODDS_SHOWN = txt; oddsbox.textContent = ""; oddsbox.hidden = !txt; oddsbox.title = txt || "";
+    if (!txt) return;
+    var c = document.createElement("canvas"), base = 11;
+    c.width = pixWidth(txt) * 3 + 3; c.height = 46;
+    var x = c.getContext("2d");
+    function put(text, left, k) {
+      [1, 0].forEach(function (shade) {
+        var at = left, top = 3 * base - k * base;
+        text.split("").forEach(function (ch) {
+          if (!PIX[ch]) { at += 5 * k; return; }
+          var rows = PIX[ch].split("/");
+          rows.forEach(function (row, y) { for (var i = 0; i < row.length; i++) if (row[i] !== ".") {
+            x.fillStyle = shade ? "#0b0703" : PIXRAMP[row[i]] || "#ffcb65"; x.fillRect(at + (i + shade) * k, top + (y + shade) * k, k, k); } });
+          at += (rows[0].length + 1) * k;
+        });
+      });
+    }
+    put(txt, 0, 3);
+    oddsbox.appendChild(c);
+  }
+  // (PAGELOOK round 5: the Win Probability: winWords' big figure beside its lines, the basis under them; before the sheet: a dash)
+  var WIN_SHOWN = null;
+  function drawWin(ch) {
+    var w = ch === undefined ? {big: "–", lines: ["Reading the game's newest turn picture…"], basis: ""} : winWords(ch), key = JSON.stringify(w);
+    if (key === WIN_SHOWN) return;
+    WIN_SHOWN = key; winbox.textContent = "";
+    var top = el("div", "wtop"), tx = el("div", "wtext");
+    top.appendChild(winturn);
+    tx.appendChild(el("div", "wl", w.big === "Won" ? "Won" : "Win chance " + w.big));      /* (POWERLINE, his words of 18 December 2026: "reaplce with "win chance" and drop
+                                                                                              the "0 of 4 rival..."": the figure alone, in the Casting line's letters) */
+    top.appendChild(tx); winbox.appendChild(top); winbox.appendChild(winpower); winbox.appendChild(winspell); winbox.appendChild(winbars); winbox.appendChild(wingoal);
+  }
+  // (BIGTURN: what is being cast and what is being researched, one line, the largest size that fits; nothing known of this lane's game: no line)
+  function drawSpells() {
+    var sh = SHEET && SHEET.lane === cur && SHEET.sheet, c = sh && sh.us ? (sh.us.casting && sh.us.casting.name) || "nothing" : null;
+    var oc = c !== null ? nowOverlay(SHEET, NOWF, null, null).casting : null;      /* (ONTIME: the spell just entered, at once) */
+    if (oc !== null) c = oc;
+    var q = sh && sh.book ? (sh.book.research && sh.book.research.name) || "nothing" : null, bars = spellBars(sh, oc), key = JSON.stringify([c, q, bars]);
+    if (key === SPELL_SHOWN && !winspell.hidden) return;
+    SPELL_SHOWN = key; winspell.textContent = ""; winspell.hidden = c === null && q === null;
+    spellBarsDraw(winspell.hidden ? {cast: null, research: null} : bars);
+    if (winspell.hidden) { roomCheck(); return; }
+    /* (RESEARCHRIGHT: two parts, no hyphen between them; the researching at the line's right end) */
+    if (c !== null) { var pc = el("span", "wsc"); pc.appendChild(el("i", null, "Casting ")); pc.appendChild(document.createTextNode(c)); winspell.appendChild(pc); }
+    if (q !== null) { var pq = el("span", "wsr"); pq.appendChild(el("i", null, "Researching ")); pq.appendChild(document.createTextNode(q)); winspell.appendChild(pq); }
+    sizeSpells();
+  }
+  function spellBarsDraw(bars) {      /* (SPELLBARS: each bar filled to its share in its realm's colour; a half with nothing known kept but not seen) */
+    [[barCast, bars.cast], [barRes, bars.research]].forEach(function (x) {
+      var b = x[0], v = x[1], f = b.firstChild;
+      b.style.visibility = v ? "" : "hidden";
+      b.style.color = (v && REALM_COLOURS[v.realm]) || "#e8c86a";      /* (no realm known: the gold of the game's mana) */
+      f.style.width = (v ? v.fill : 0) + "%";
+    });
+    winbars.hidden = !bars.cast && !bars.research;
+  }
+  function drawGoal(tl) {      /* (his words of 17 December 2026, 11:05: "Move Target up above Torin below casting"; at most three lines, a longer one in the plain letters) */
+    wingoal.textContent = ""; wingoal.hidden = !tl;
+    if (!tl) return;
+    var k = tl.indexOf(": ") + 2; wingoal.appendChild(el("i", null, tl.slice(0, k))); wingoal.appendChild(document.createTextNode(tl.slice(k)));
+    sizeGoal();
+  }
+  function drawPower() {      /* (POWERLINE: mana, research and skill a turn, one line; nothing known of this lane's game: no line) */
+    var sh = SHEET && SHEET.lane === cur && POWERF && String(SHEET.game) === String(POWERF.game) && SHEET.sheet, parts = null, key;
+    try { parts = POWERF ? powerLine(POWERF.power, sh) : null; } catch (e) { parts = null; }
+    if (parts) { try { var lead = powerLead(POWERF.power); if (lead) parts = [lead].concat(parts); } catch (e) { } }
+    key = JSON.stringify(parts);      /* (the sheet: the towns, the Sages, the books) */
+    if (key === POWER_SHOWN) return;
+    POWER_SHOWN = key; winpower.textContent = ""; winpower.hidden = !parts;
+    if (!parts) { roomCheck(); return; }
+    parts.forEach(function (p) { var sp = el("span", p[0] === "Power:" ? "pw0" : null); sp.appendChild(el("i", null, p[0] + " ")); sp.appendChild(document.createTextNode(p[1])); winpower.appendChild(sp); });
+    sizePower();
+  }
+  function sizePower() {      /* (one line in the Casting line's letters, never wrapped, never smaller: the gaps give way (space-between), then the tight gaps) */
+    winpower.classList.remove("tight");
+    if (winpower.scrollWidth > winpower.clientWidth + 1) winpower.classList.add("tight");
+    roomCheck();
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load('24px "Pix4"').then(function () { if (!winpower.hidden) sizePower(); }).catch(function () { });
+  function sizeGoal() { wingoal.classList.remove("plain"); if (wingoal.scrollHeight > 73) wingoal.classList.add("plain"); }
+  function sizeSpells() {
+    /* (POWERLINE, his words of 18 December 2026: "the Casting and Researching fonts defaulted to plain for some reason": never the plain letters; too long for
+       one line: Researching on a line of its own under Casting, both in the spell book's letters at 24 px; a part still too long for its line ends in "…") */
+    winspell.style.fontSize = "24px"; winspell.classList.remove("plain"); winspell.classList.remove("two");
+    if (winspell.scrollWidth > winspell.clientWidth + 1) winspell.classList.add("two");
+    roomCheck();
+  }
+  var WIN_H = null;
+  function roomCheck() {      /* (POWERLINE: the top box grew or shrank (the power line come or gone, the casting on two lines): Torin's card and the middle are
+                                 measured again in the room left under it (STREAM_TORIN_ROOM, drawMiddle's height)) */
+    var h = winbox.offsetHeight;
+    if (h === WIN_H) return;
+    WIN_H = h; PAIR_KEY = "";
+    if (SHEET && boxes.torin.style.display !== "none") drawTorin();
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load('24px "Pix4"').then(function () { if (!winspell.hidden) sizeSpells(); sizeGoal(); }).catch(function () { });
+  /* (the room of Torin's card: down to the Win Probability, less the enchantments' heading and a few lines of theirs) */
+  STREAM_TORIN_ROOM = function (box) { return infopanel.offsetTop - box.offsetTop - 8; };      /* (PAIRTURN: down to the bottom box's heading; TURNABOUT's box is not drawn; TURNBACK: back in the middle) */
+  // (our wizard as the Mirror draws a rival: his gem, his gold and mana under it, his name, fame, books, global spells, heroes)
+  function drawOurs() {
+    var sh = SHEET && SHEET.lane === cur && SHEET.sheet, u = withNowCasting(sh && sh.us);      /* (ONTIME) */
+    ourbox.innerHTML = "";
+    if (!u) return;      /* (NOTELLER, his words of 17 December 2026, 14:45: between two games no wizard's picture stands here) */
+    var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0];
+    NODES_SHOWN = r && r.nodes != null ? r.nodes : null;
+    var card = streamCard(u, true, sh.fame ? sh.fame.n : null, NODES_SHOWN, Array.isArray(sh.towns) ? sh.towns.length : null);      /* (CITYLINE) */
+    ourbox.appendChild(card);
+    fitOurs(card); fitBig(card);      /* (ONEFACE) */
+  }
+  function fitOurs(card) {      /* (it may run twice on one card, large and usual: it begins from nothing each time) */
+    /* (a casting too long for its line: the smaller type first, then two lines) */
+    var cb = card.querySelector(".scast");
+    card.classList.remove("tight");
+    if (cb) { cb.classList.remove("small"); cb.style.whiteSpace = "nowrap"; if (cb.scrollWidth > cb.clientWidth + 1) cb.classList.add("small"); if (cb.scrollWidth > cb.clientWidth + 1) cb.style.whiteSpace = ""; }
+    if (card.scrollHeight > card.clientHeight + 1) card.classList.add("tight");     /* (still too tall: the blocks closer together) */
+  }
+  // THE ROTATING SECTION (TURNABOUT): the enchantments when any wizard has one, our cities (4 a page), the spells we know (16 a page), the research
+  var ROT_MS = 10000, ROT_KEY = "", REALM_COLOURS = {Nature: "#7fce7a", Sorcery: "#7fb2f0", Chaos: "#f0917f", Life: "#f3ead0", Death: "#c9a0ee", Arcane: "#d9c27a"};
+  function rotCities(list, at) {
+    var g = el("div", "rcities");
+    function two(cls, tag, left, right) { var d = el("div", cls); d.appendChild(el(tag, tag === "span" ? "bd" : null, left)); d.appendChild(el("em", null, right)); return d; }
+    list.slice(at, at + 4).forEach(function (t) {
+      var c = el("div", "rcity");
+      c.appendChild(two("r1", "b", t.name || "?", (t.people != null ? thousands(t.people) + " " : "") + (t.race || "")));
+      c.appendChild(two("r2", "span", (t.building || "Nothing in building") + (t.cost ? " " + (t.stored || 0) + "/" + t.cost : ""), (t.gold != null ? t.gold + " gold · " : "") + (t.garrison ? t.garrison + (t.garrison === 1 ? " guard" : " guards") : "no guards")));
+      g.appendChild(c);
+    });
+    ench.appendChild(g);
+  }
+  function rotSpells(list, at, n) {
+    var g = el("div", "rspells");
+    list.slice(at, at + n).forEach(function (s) { var d = el("div", null, s[0]); d.style.color = REALM_COLOURS[s[1]] || "#ccc"; g.appendChild(d); });
+    ench.appendChild(g);
+  }
+  function rotResearch(b, bare) {      /* (NOCHOOSE, his words of 18 December 2026: bare: no line of what can be chosen after it) */
+    var q = b.research, g = el("div", "rres"), t = el("div", "rt"), col = REALM_COLOURS[q.realm] || "#ccc";
+    var nm = el("span", "rn", q.name); nm.style.color = col; t.appendChild(nm);
+    var done = q.cost ? q.cost - q.left : null;
+    t.appendChild(el("span", "rp", done != null ? thousands(done) + " of " + thousands(q.cost) + " research points" : (q.left != null ? thousands(q.left) + " research points to go" : "")));
+    g.appendChild(t);
+    if (done != null) { var bar = el("div", "rbar"), f = el("i"); bar.style.color = col; f.style.width = Math.max(1, Math.round(100 * done / q.cost)) + "%"; bar.appendChild(f); g.appendChild(bar); }
+    if (!bare && (b.next || []).length) g.appendChild(el("div", "rx", "To choose from after it: " + b.next.join(", ")));
+    ench.appendChild(g);
+  }
+  function rotPer(n) { return n ? Math.min(16, Math.ceil(n / Math.ceil(n / 16) / 4) * 4) : 16; }      /* (the pages about equally full: 36 spells are 12, 12 and 12) */
+  function rotPages() {
+    var sh = SHEET && SHEET.lane === cur && SHEET.sheet, out = [];
+    if (!sh) return [["Overland enchantments", drawEnchPage]];
+    var any = (sh.us && (sh.us.globals || []).length) || (sh.mirror || []).some(function (m) { return m.status !== "Defeated" && (m.globals || []).length; });
+    if (any) out.push(["Overland enchantments", drawEnchPage]);
+    var tw = sh.towns || [], b = sh.book, i;
+    for (i = 0; i < tw.length; i += 4) (function (a) { out.push(["Our cities" + (tw.length > 1 ? " (" + tw.length + ")" : ""), function () { rotCities(tw, a); }]); })(i);
+    var ns = b ? (b.spells || []).length : 0, per = rotPer(ns);
+    for (i = 0; i < ns; i += per) (function (a) { out.push(["Spells we know (" + b.spells.length + ")", function () { rotSpells(b.spells, a, per); }]); })(i);
+    if (b && b.research) out.push(["Researching now", function () { rotResearch(b); }]);
+    return out.length ? out : [["Overland enchantments", drawEnchPage]];
+  }
+  function drawEnch(quiet) {      /* (quiet: only when the clock has brought another page) */
+    var pages = rotPages(), k = Math.floor(Date.now() / ROT_MS) % pages.length, key = k + "/" + pages.length;
+    if (quiet && key === ROT_KEY) return;
+    ROT_KEY = key;
+    enchname.textContent = pages[k][0]; enchdots.textContent = "";
+    if (pages.length > 1 && pages.length <= 12) pages.forEach(function (p, i) { enchdots.appendChild(el("i", i === k ? "on" : null)); });
+    ench.textContent = ""; ench.style.gridTemplateColumns = "";
+    ench.classList.remove("small"); ench.classList.toggle("senchant", pages[k][1] === drawEnchPage);
+    /* (one place and one height for every page; only when Torin's card, drawn as small as it goes, still reaches into it does it step aside) */
+    ench.style.visibility = enchhead.style.visibility = boxes.torin.offsetTop + boxes.torin.offsetHeight > enchhead.offsetTop ? "hidden" : "";
+    pages[k][1]();
+  }
+  function drawEnchPage() {
+    var sh = SHEET && SHEET.lane === cur && SHEET.sheet;
+    ench.textContent = ""; ench.classList.remove("small"); ench.style.gridTemplateColumns = "";
+    if (!sh) { ench.appendChild(el("span", "dim", "–")); return; }
+    /* (ours first (sh.us.globals), then the cards' rivals (sh.mirror) in their order; a wizard defeated for good has no column) */
+    var wiz = [];
+    if (sh.us) wiz.push({name: sh.us.name, banner: sh.us.banner, globals: sh.us.globals || []});
+    (sh.mirror || []).forEach(function (m) { if (m.status !== "Defeated") wiz.push({name: m.name, banner: m.banner, globals: m.globals || []}); });
+    if (!wiz.length) { ench.appendChild(el("span", "dim", "–")); return; }
+    ench.style.gridTemplateColumns = "repeat(" + wiz.length + ", " + Math.floor((604 - 12 * (wiz.length - 1)) / wiz.length) + "px)";      /* (GAMEFONT: whole screen dots) */
+    var cols = wiz.map(function (w) {
+      var c = el("div", "ewiz"), n = el("span", "wn", w.name || "?");
+      n.style.color = BANNER_COLOURS[w.banner] || "#ccc"; n.style.borderBottomColor = BANNER_COLOURS[w.banner] || "#666";
+      c.appendChild(n);
+      if (!w.globals.length) c.appendChild(el("span", "sp dim", "–"));
+      w.globals.forEach(function (s) { c.appendChild(el("span", "sp", s)); });
+      ench.appendChild(c);
+      return {box: c, cut: 0};
+    });
+    function over() { return ench.scrollHeight > ench.clientHeight + 1; }
+    if (!over()) return;
+    ench.classList.add("small");          /* (too tall: the smaller type first, then the longest column cut with "+N more") */
+    var guard = 200;
+    while (over() && guard-- > 0) {
+      var tall = cols.reduce(function (a, b) { return b.box.offsetHeight > a.box.offsetHeight ? b : a; });
+      var sp = tall.box.querySelectorAll(".sp:not(.more)");
+      if (sp.length <= 1) break;
+      tall.box.removeChild(sp[sp.length - 1]); tall.cut++;
+      var mo = tall.box.querySelector(".more") || tall.box.appendChild(el("span", "sp more", ""));
+      mo.textContent = "+" + tall.cut + " more";
+    }
+  }
+  // THE SCREENS OF THE INFO PANEL (his word of 10 December 2026: a rotating screen of the cities view in place of the towns section):
+  // every 3 seconds the next one, CHOSEN BY THE CLOCK (INFO_STEP_MS; his word of 10 December 2026, 19:49: "I don't see the screens on the
+  // dashboard rotating. I just see armies": the stream photographs this page with a fresh browser every PANEL_SECONDS of stream.py,
+  // so a count kept in the page began again at each photograph and showed the first screen for ever; his word of the same evening:
+  // every 3 seconds). The step comes in the address (&step=3, from stream.py's PANEL_SECONDS: one value for both); with none, 3 s.
+  // The Cities (one screen a page when the towns do not fit), the Astrologer, then each picture of the
+  // list. A screen with nothing to show is left out; with none at all the panel is hidden.
+  var INFO_STEP_MS = Math.max(10000, streamStepMs(location.search)),      /* (STEADYTURN, his words of 17 December 2026: "Rotate on a more consistent timer, every 10 seconds": both rotating sections turn at the same moment) */
+       infoN = -1, STEP_SHOWN = "";
+  function sheetNow() { return SHEET && SHEET.lane === cur && SHEET.sheet; }
+  function townsSorted(sh) {
+    var ts = ((sh && sh.towns) || []).slice();
+    ts.sort(function (a, b) { return (b.capital ? 1 : 0) - (a.capital ? 1 : 0) || b.people - a.people; });
+    return ts;
+  }
+  function signed(v) { return v == null ? "–" : (v > 0 ? "+" : "") + v; }
+  function crow(cls, cols) {
+    var r = el("div", "crow" + (cls ? " " + cls : ""));
+    cols.forEach(function (c, i) { r.appendChild(el("span", (i === 2 || i > 3 ? "n" : "") + (c[1] ? " " + c[1] : ""), c[0])); });
+    return r;
+  }
+  function drawCities(ts, page, per) {
+    infoscr.textContent = ""; infoscr.className = "scities";
+    infoscr.appendChild(crow("chead", [["Town"], ["Race"], ["People"], ["Building"], ["Gold"], ["Food"], ["Prod"]]));
+    ts.slice(page * per, page * per + per).forEach(function (x) {
+      infoscr.appendChild(crow("", [[x.name || "?", x.capital ? "fort" : ""], [x.race || "–"], [x.people == null ? "–" : thousands(x.people)], [x.building || "–"],
+                                    [signed(x.gold)], [signed(x.food)], [x.production == null ? "–" : String(x.production)]]));
+    });
+  }
+  var ASTRO = [["Army Strength", "army_strength"], ["Magic Power", "magic_power"], ["Spell Research", "spell_research"]];
+  function drawAstro(list) {
+    infoscr.textContent = ""; infoscr.className = "sastro";
+    ASTRO.forEach(function (g) {
+      var rows = list.filter(function (w) { return typeof w[g[1]] === "number"; });
+      if (!rows.length) return;
+      var top = Math.max.apply(null, rows.map(function (w) { return Math.max(1, w[g[1]]); }));
+      infoscr.appendChild(el("h4", null, g[0]));
+      rows.forEach(function (w) {
+        var r = el("div", "arow"), tk = el("div", "track"), bar = el("div", "bar");
+        bar.style.width = Math.round(100 * Math.max(0, w[g[1]]) / top) + "%"; bar.style.background = BANNER_COLOURS[w.banner] || "#888";
+        tk.appendChild(bar);
+        r.appendChild(el("span", "nm" + (w.ours ? " ours" : ""), w.name)); r.appendChild(tk); r.appendChild(el("span", "v", String(w[g[1]])));
+        infoscr.appendChild(r);
+      });
+    });
+  }
+  function astroList(sh) { return ((sh && sh.astrology) || []).filter(function (w) { return ASTRO.some(function (g) { return typeof w[g[1]] === "number"; }); }); }
+  function perPage() {
+    infopanel.hidden = false;
+    var room = infobox.clientHeight - 12 - 29;       // (the box's padding, then the column heads' line (BIGTEXT: 20 px letters, a line of 27 px and its margin))
+    return Math.max(1, Math.floor(room / 22));
+  }
+  function hasPic(name) { return INFO.some(function (p) { return p.name === name; }); }      // (the game's own picture of that screen lies in the info folder)
+  function screens() {
+    var out = [], sh = sheetNow(), ts = townsSorted(sh);
+    if (ts.length && !hasPic("cities")) {
+      var per = perPage(), pages = Math.ceil(ts.length / per);
+      for (var k = 0; k < pages; k++) out.push({kind: "cities", page: k, pages: pages, per: per, towns: ts});
+    }
+    if (astroList(sh).length && !hasPic("astrologer")) out.push({kind: "astro", list: astroList(sh)});
+    infoSteps(INFO).forEach(function (st) { out.push(st); });
+    return lingerSteps(out, pairHas(sh, pairData() || {threats: [], nodes: [], fights: []}));      /* (TURNBACK: the decisions' step held twice) */
+  }
+  /* (SOFAR and NEWCOMER: the card the clock names now, or "" when it is none or has nothing to show; the rotation goes on in the other seconds) */
+  function cardNow() {
+    return "";      /* (PAIRTURN, his words of 17 December 2026, 22:41: the story so far moved to the middle, paired with the Historian; the bottom's rotation simply goes on (it was the SOFAR card by the clock, lookCardAt)) */
+  }
+  function fitCard() {      /* (the spell book's letters, else the plain ones; false: it does not stand whole in the box) */
+    var room = infobox.clientHeight - 4;
+    infoscr.style.fontSize = "24px"; infoscr.classList.add("f4"); if (infoscr.offsetHeight <= room && infoscr.scrollWidth <= infoscr.clientWidth + 1) return true;
+    infoscr.style.fontSize = "20px"; infoscr.classList.remove("f4"); return infoscr.offsetHeight <= room && infoscr.scrollWidth <= infoscr.clientWidth + 1;
+  }
+  /* (STAVES: the three staves of the Magic picture, enlarged, with the legend beside; the picture's own pixels, none smoothed) */
+  function drawStaves(p) {
+    infoscr.textContent = ""; infoscr.className = "stv"; infoscr.style.fontSize = "";
+    var lay = stavesLayout(infobox.clientWidth - 4, infobox.clientHeight - 4), fr = STAVES_FRAME;
+    if (!lay) return;
+    infoscr.classList.toggle("under", !lay.legend);
+    var pic = el("div", "stvpic");
+    pic.style.width = lay.w + "px"; pic.style.height = lay.h + "px";
+    pic.style.backgroundImage = "url(stream_info/" + cur + "/" + p.name + ".png?v=" + Date.now() + ")";
+    pic.style.backgroundSize = (320 * lay.scale) + "px " + (200 * lay.scale) + "px";
+    pic.style.backgroundPosition = (-fr[0] * lay.scale) + "px " + (-fr[1] * lay.scale) + "px";
+    var leg = el("div", "stvleg");
+    [["mana", "Mana", " pays for spells."], ["research", "Research", " learns new ones."], ["skill", "Skill", " lets us cast more each turn."]].forEach(function (x) {
+      var d = el("p"); d.appendChild(el("b", x[0], x[1])); d.appendChild(document.createTextNode(x[2])); leg.appendChild(d);
+    });
+    if (lay.legend) leg.style.width = lay.legend + "px";
+    infoscr.appendChild(pic); infoscr.appendChild(leg);
+  }
+  function asOfMark(p) {      /* (after the heading's text: a picture older than the turn says so, at the right) */
+    var n = asOfNote(p && p.turn, SHEET && SHEET.lane === cur ? SHEET.turn : null);
+    if (n) infohead.appendChild(el("span", "asof", n));
+  }
+  function drawCard(cc) {
+    infoscr.textContent = ""; infoscr.className = "lkcard";
+    if (cc === "sofar") {
+      var rows = SOFAR.rows.slice(0, 8).filter(function (o) { return o && typeof o.text === "string"; });
+      infohead.textContent = "The story so far, turn by turn";
+      var aim = typeof SOFAR.aim === "string" && SOFAR.aim ? el("div", "lkaim", SOFAR.aim) : null;
+      rows.forEach(function (o) {
+        var r = el("div", "lkrow" + (o.big ? " big" : ""));
+        r.appendChild(el("span", "lkturn", o.turn == null ? "" : String(o.turn))); r.appendChild(el("span", "lkt", o.text)); infoscr.appendChild(r);
+      });
+      if (aim) infoscr.appendChild(aim);
+      var first = true;
+      while (!fitCard() && rows.length > 1) {      /* (nothing is ever cut: a row too many goes, the oldest first) */
+        infoscr.removeChild(infoscr.firstChild); rows.shift();
+      }
+    }
+  }
+  function stepInfo() {
+    var cc = cardNow(), ckey = cc ? cc + "|" + JSON.stringify(SOFAR) : "";
+    if (cc) {
+      if (ckey === infoCard && infoShown) return;
+      drawEnch(true);
+      infoCard = ckey; infopanel.hidden = false; infoShown = true; infoI = -1;
+      infoimg.style.display = "none"; infoscr.style.display = "";
+      drawCard(cc);
+      return;
+    }
+    var list = screens();
+    if (!list.length) { infopanel.hidden = true; infoShown = false; infoCard = ""; return; }
+    drawEnch(true);
+    var k = Math.floor(Date.now() / INFO_STEP_MS) % list.length, sk = cur + "|" + stepKey(list[k]);
+    if (infoShown && infoN === list.length && !infoCard && (k === infoI || sk === STEP_SHOWN)) { infoI = k; return; }        // (the same screen still, or held a second step (TURNBACK): nothing is drawn again)
+    infoCard = ""; infoscr.style.fontSize = "";
+    infoI = k; infoN = list.length; STEP_SHOWN = sk;
+    var sc = list[infoI];
+    infopanel.hidden = false; infoShown = true;
+    infoimg.style.display = "none"; infoscr.style.display = "none";
+    if (sc.kind === "pic") infoimg.style.display = ""; else infoscr.style.display = "";      /* (his word: no caption under the picture; the heading names it) */
+    if (sc.kind === "cities") { infohead.textContent = sc.pages > 1 ? "Cities " + (sc.page + 1) + " of " + sc.pages : "Cities"; drawCities(sc.towns, sc.page, sc.per); }
+    else if (sc.kind === "astro") { infohead.textContent = "Astrologer"; drawAstro(sc.list); }
+    else if (sc.kind === "staves") { infohead.textContent = "How our magic power is split"; asOfMark(sc.p); drawStaves(sc.p); }
+    else {
+      var p = sc.p;
+      infohead.textContent = p.title; asOfMark(p);
+      infoimg.src = "stream_info/" + cur + "/" + p.name + ".png?v=" + Date.now();
+    }
+    PAIR_SC = sc; drawMiddle();      /* (PAIRTURN: the middle's page from the same step; TURNBACK: again) */
+  }
+  // THE MIDDLE (PAIRTURN): its page paired with the bottom's screen (pairOf, pairChoose); our towns, the nodes and the battles from stream_pages/LANE.json, asked
+  // every 2 seconds; drawn again only when what it shows changes. Each page fits its box: its rows counted by PAIR_PX, then the last row taken off while any is cut.
+  function pairData() {
+    var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0], d = PAIRDATA;
+    return d && d.lane === cur && !(r && r.game != null && d.game != null && String(r.game) !== String(d.game)) ? d : null;
+  }
+  function pairHas(sh, pd) {
+    var b = sh && sh.book, glob = sh && ((sh.us && (sh.us.globals || []).length) || (sh.mirror || []).some(function (m) { return m.status !== "Defeated" && (m.globals || []).length; }));
+    return {why: WHY.length > 0, magic: !!glob,      /* (TURNBACK: the decisions a page of their own, in Our towns' place) */
+            research: !!(b && (b.research || (b.spells || []).length)), sofar: !!(SOFAR && SOFAR.rows && SOFAR.rows.length), battles: pd.fights.length > 0};
+  }
+  function pairTick() {
+    if (cur == null || PAIR_ASKED) return;
+    PAIR_ASKED = true;
+    var none = {lane: cur, game: null, threats: [], nodes: [], fights: []};
+    var why = fetch("stream_why/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {      /* (WHYLIST: a fault, no answer or another game: none) */
+      var r = SD && SD.lanes.filter(function (x) { return x.lane === cur; })[0];
+      WHY = d && d.lane === cur && Array.isArray(d.decisions) && !(r && r.game != null && d.game != null && String(r.game) !== String(d.game))
+        ? d.decisions.filter(function (x) { return x && typeof x.head === "string" && typeof x.text === "string"; }) : [];
+    }).catch(function () { WHY = []; });
+    fetch("stream_pages/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {      /* (a fault or no answer: empty lists) */
+      PAIRDATA = d && d.lane === cur && Array.isArray(d.threats) && Array.isArray(d.nodes) && Array.isArray(d.fights) ? d : none;
+    }).catch(function () { PAIRDATA = none; }).then(function () { return why; }).then(function () { PAIR_ASKED = false; drawMiddle(); });
+  }
+  function drawMiddle() {      /* (TURNBACK, his words of 18 December 2026, 21:40: the middle turns again in step with the bottom (PAIRTURN); the decisions
+                                  are its page beside the Cities picture, Our towns gone (his words of 15:58)) */
+    if (cur == null) return;
+    var sh = sheetNow(), want = infopanel.hidden ? "torin" : pairOf(PAIR_SC);
+    if (PAIRDATA === null && want !== "torin") { pairTick(); return; }      /* (the server's first answer comes before a page of its data is drawn) */
+    var pd = pairData() || {threats: [], nodes: [], fights: []}, page = pairChoose(want, NOWF && NOWF.fight, pairHas(sh, pd));
+    if (SHEET !== PAIR_SHEET) { PAIR_SHEET = SHEET; PAIR_SHEETN++; }
+    var key = JSON.stringify([page, PAIR_SHEETN, page === "why" ? WHY : page === "battles" ? pd.fights : page === "sofar" ? SOFAR : null]);
+    if (key === PAIR_KEY) return;
+    PAIR_KEY = key;
+    if (page === "torin") {
+      midbox.style.display = "none"; midbox.textContent = ""; midhead.textContent = "Torin";
+      if (boxes.torin.style.display === "none") { boxes.torin.style.display = ""; if (SHEET) drawTorin(); }      /* (measured again where it stands) */
+      return;
+    }
+    boxes.torin.style.display = "none"; midbox.style.display = ""; midbox.textContent = "";
+    midbox.style.height = Math.max(60, infopanel.offsetTop - midbox.offsetTop - 1) + "px";
+    var room = midbox.clientHeight - 12;      /* (its padding: 6 px above and below) */
+    if (page === "why") { midhead.textContent = "Autopilot decisions"; drawWhy(); }
+    else if (page === "magic") midMagic(sh, pd, room);
+    else if (page === "research") midResearch(sh, room);
+    else if (page === "sofar") midSofar(room);
+    else midFights(pd, room);
+    var guard = 60;
+    while (midbox.scrollHeight > midbox.clientHeight + 1 && guard-- > 0) {      /* (nothing is cut: past the arithmetic, the last row goes) */
+      var rows = midbox.querySelectorAll(".ptown, .pwhy, .pfight");
+      if (rows.length < 2) break;
+      rows[rows.length - 1].parentNode.removeChild(rows[rows.length - 1]);
+    }
+  }
+  function drawWhy() {      /* (WHYLIST: the autopilot's latest decisions, newest first, ten at most: a head and the text under it) */
+    if (!WHY.length) { midbox.appendChild(el("div", "pwhy dim", "No decision yet in this game.")); return; }
+    WHY.slice(0, 10).forEach(function (x) {
+      var d = el("div", "pwhy");
+      d.appendChild(pairRow("pr1", x.head, typeof x.turn === "number" ? "Turn " + x.turn : ""));
+      d.appendChild(el("div", "pwt", x.text));
+      midbox.appendChild(d);
+    });
+  }
+  function pairRow(cls, left, right) { var d = el("div", cls); d.appendChild(el(cls === "pr1" ? "b" : "span", null, left)); if (right) d.appendChild(el("em", null, right)); return d; }
+  function midTowns(sh, pd, room, at) {
+    var pages = townPages(townRows(townsSorted(sh), pd.threats), room), k = pages.length ? ((at % pages.length) + pages.length) % pages.length : 0, mirror = sh && sh.mirror;
+    midhead.textContent = "Our towns" + (pages.length > 1 ? " " + (k + 1) + " of " + pages.length : "");
+    (pages[k] || []).forEach(function (r) {
+      var t = r.town, w = r.threat ? threatWords(r.threat, mirror) : null, d = el("div", "ptown" + (w ? " " + w.cls : ""));
+      d.appendChild(pairRow("pr1", r.name, t ? (t.people != null ? thousands(t.people) + " " : "") + (t.race || "") : ""));
+      d.appendChild(pairRow("pr2", t ? (t.building ? "Building " + t.building : "Nothing in building") : "", t ? (t.garrison ? t.garrison + (t.garrison === 1 ? " guard" : " guards") : "no guards") : ""));
+      if (w) { var th = el("div", "pth"); th.appendChild(el("div", "pts", w.say)); th.appendChild(el("div", "ptg", w.guard)); d.appendChild(th); }
+      midbox.appendChild(d);
+    });
+  }
+  function midMagic(sh, pd, room) {
+    midhead.textContent = "Magic";
+    var keep = ench, box = el("div", "senchant pench");
+    midbox.appendChild(box);
+    ench = box;
+    try { drawEnchPage(); } finally { ench = keep; }      /* (the enchantments as TURNABOUT drew them, ours and the rivals'; TURNBACK: the decisions have their own page) */
+  }
+  function midResearch(sh, room) {
+    midhead.textContent = "Research";
+    var b = sh.book, keep = ench, box = el("div", "srot pres");
+    midbox.appendChild(box);
+    ench = box;
+    try {
+      if (b.research) rotResearch(b, true);      /* (what is being researched and its bar; NOCHOOSE: not what can be chosen after it) */
+      var sp = b.spells || [], fit = bigSpells(box, sp, room - box.offsetHeight - 8 - PAIR_PX.head) ? {rows: 0} : spellRows(room, box.offsetHeight, sp.length);      /* (WIDEMIDDLE) */
+      if (fit.rows) {
+        box.appendChild(el("div", "pnh", "Spells we know (" + sp.length + ")"));
+        rotSpells(sp, 0, fit.shown);      /* (in their realms' colours) */
+        var g = box.lastChild;
+        g.style.gridTemplateRows = "repeat(" + fit.rows + ", " + PAIR_PX.spell + "px)";
+        if (fit.shown < sp.length) g.appendChild(el("div", "pmore", "+" + (sp.length - fit.shown) + " more"));
+      }
+    } finally { ench = keep; }
+  }
+  function bigSpells(box, sp, avail) {      /* (WIDEMIDDLE: the heading and the spells in the largest letters that fit whole (spellFit), each tried in place and
+                                               a smaller one taken while anything is cut; true when drawn, false (nothing drawn) to leave it to the small letters) */
+    if (!sp.length || !(avail > 0)) return false;
+    var w = box.clientWidth, probe = el("div");
+    probe.style.cssText = "position:absolute; left:0; top:0; visibility:hidden; white-space:nowrap";
+    box.appendChild(probe);
+    var widest = SPELL_FITS.map(function (f) {
+      probe.className = "rspells " + (f.face === "Pix4" ? "fz4" : "fz2"); probe.style.display = "block"; probe.style.fontSize = f.px + "px"; probe.textContent = "";
+      var most = 0;
+      sp.forEach(function (s) { var x = probe.appendChild(el("span", null, s[0])); x.style.display = "inline-block"; most = Math.max(most, x.offsetWidth); });
+      return most;
+    });
+    box.removeChild(probe);
+    var head = box.appendChild(el("div", "pnh", "Spells we know (" + sp.length + ")"));
+    for (var from = 0, guard = SPELL_FITS.length; guard-- > 0;) {
+      var fit = spellFit(sp.length, avail, w, widest, from);
+      if (!fit) break;
+      rotSpells(sp, 0, sp.length);
+      var g = box.lastChild;
+      g.classList.add(fit.face === "Pix4" ? "fz4" : "fz2");
+      g.style.fontSize = fit.px + "px"; g.style.lineHeight = fit.row + "px";
+      g.style.gridTemplateRows = "repeat(" + fit.rows + ", " + fit.row + "px)"; g.style.gridTemplateColumns = "repeat(" + fit.cols + ", " + fit.cell + "px)";
+      var cut = g.offsetHeight > avail + 1 || g.scrollWidth > w + 1 || [].some.call(g.children, function (d) { return d.scrollWidth > d.clientWidth + 1; });
+      if (!cut) return true;
+      box.removeChild(g); from = fit.k + 1;
+    }
+    box.removeChild(head);
+    return false;
+  }
+  function midSofar(room) {
+    midhead.textContent = "The story so far";
+    var box = el("div", "lkcard pstory");
+    midbox.appendChild(box);
+    SOFAR.rows.slice(0, 8).filter(function (o) { return o && typeof o.text === "string"; }).forEach(function (o) {
+      var r = el("div", "lkrow" + (o.big ? " big" : ""));
+      r.appendChild(el("span", "lkturn", o.turn == null ? "" : String(o.turn))); r.appendChild(el("span", "lkt", o.text)); box.appendChild(r);
+    });
+    if (typeof SOFAR.aim === "string" && SOFAR.aim) box.appendChild(el("div", "lkaim", SOFAR.aim));
+    function fits() { return box.offsetHeight <= room && box.scrollWidth <= box.clientWidth + 1; }
+    function sized() { box.style.fontSize = "24px"; box.classList.add("f4"); if (fits()) return true; box.style.fontSize = "20px"; box.classList.remove("f4"); return fits(); }
+    while (!sized() && box.querySelectorAll(".lkrow").length > 1) box.removeChild(box.querySelector(".lkrow"));      /* (as SOFAR's card: the oldest row goes first) */
+  }
+  function midFights(pd, room) {
+    midhead.textContent = "Battles";
+    pd.fights.slice(0, Math.max(1, Math.floor((room + PAIR_PX.gap) / (PAIR_PX.fight + PAIR_PX.gap)))).forEach(function (f) {
+      var w = fightWords(f), d = el("div", "pfight" + (f.outcome === "won" || f.outcome === "stands" ? " won" : f.outcome === "lost" ? " lost" : ""));
+      d.appendChild(pairRow("pr1", w.left, w.right)); d.appendChild(pairRow("pr2", w.sub, ""));
+      midbox.appendChild(d);
+    });
+  }
+  setInterval(pairTick, 2000);
+  // (the pictures' list again every 2 seconds, then the screen the clock names)
+  function info() {
+    if (cur == null) return;
+    if (PAIRDATA === null) pairTick();      /* (TURNBACK, the review: the decisions asked at the first look at the lane, so the round is whole from the start) */
+    var sofar = fetch("stream_sofar/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {      /* (SOFAR: a fault or no answer: no card) */
+      SOFAR = d && d.show === true && Array.isArray(d.rows) && d.rows.length && d.lane === cur ? d : null;
+    }).catch(function () { SOFAR = null; });
+    fetch("stream_info/" + cur + "/list.json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {
+      INFO = (d && d.pictures) || [];
+    }).catch(function () { }).then(function () { return sofar; }).then(function () { stepInfo(); });
+  }
+  function tick() {
+    fetch("stream_data.json", {cache: "no-store"}).then(function (x) { return x.json(); }).then(function (d) {
+      SD = d;
+      var nums = (d.lanes || []).map(function (x) { return x.lane; });
+      cur = want != null ? want : (nums.length ? Math.min.apply(null, nums) : null);
+      status();
+      if (cur == null) return null;
+      narrate();
+      closing();
+      between();
+      streamNow();
+      streamPower();
+      if (!infoOn) { infoOn = true; info(); setInterval(info, 2000); }
+      return fetch("stream_sheet/" + cur + ".json", {cache: "no-store"}).then(function (x) { return x.text(); }).then(function (txt) {
+        if (txt === lastSheet) return;
+        lastSheet = txt; SHEET = JSON.parse(txt); status();
+        drawMirror(); status(); drawEnch(); drawTorin(); drawOurs(); drawEnch();     /* (round 5: the enchantments measured first, for Torin's room) */
+        if (!infoShown) stepInfo();
+      });
+    }).catch(function () { });
+  }
+  tick(); setInterval(tick, 3000);      /* (QUICKLOOK, the review: it stays 3 s; the stream photographs a page opened anew each time, the server's pause of 1 s is the part that helps) */
+}
+function read() {
+  fetch("data.json", {cache: "no-store"}).then(function (r) { return r.json(); }).then(function (d) { if (PAGE == null) PAGE = d.page; else if (d.page != null && d.page !== PAGE) { location.reload(); return; } D = d; draw(); })
+    .catch(function () { document.getElementById("when").textContent = "the dashboard's server does not answer"; });
+}
+// (EVERY SECTION CLOSES AND OPENS, his word of 7 December 2026, 18:19; a closed one stays closed over a new page)
+var CLOSED = {};
+try { CLOSED = JSON.parse(localStorage.getItem("dash.closed") || "{}") || {}; } catch (e) { CLOSED = {}; }
+function screenOpen() { return document.getElementById("secscreen").open; }
+Array.prototype.forEach.call(document.querySelectorAll("details[data-k]"), function (d) {
+  var k = d.getAttribute("data-k");
+  if (CLOSED[k] && !STREAM) d.open = false;
+  d.addEventListener("toggle", function () { CLOSED[k] = !d.open; try { localStorage.setItem("dash.closed", JSON.stringify(CLOSED)); } catch (e) {} if (k === "screen" && d.open) shot(); });
+});
+var busy = false;
+function shot() {
+  if (busy || lane == null || document.hidden || !screenOpen()) return;
+  busy = true;
+  var im = new Image();
+  im.onload = function () { document.getElementById("pic").src = im.src; document.getElementById("picsaid").textContent = ""; busy = false; };
+  im.onerror = function () {
+    // (7 December 2026, his word "lanes picture down on dash": the page says WHY, by the game's state and the server's own reason)
+    var r = row(lane), said = "no picture of this lane this moment: " + (D && D.over ? "the play has ended, no game is running" : (r && !r.game ? "this lane's game has not started yet (the lanes of a play start one after another, over about four minutes)" : "its game is not running, or its picture cannot be read"));
+    document.getElementById("picsaid").textContent = said; busy = false;
+  };
+  im.src = "pic/" + lane + ".png?t=" + Date.now();
+}
+document.getElementById("prev").onclick = function () { step(-1); };
+document.getElementById("next").onclick = function () { step(1); };
+document.getElementById("pick").onchange = function () { choose(parseInt(this.value, 10)); };
+if (!STREAM) { read(); setInterval(read, 60000); setInterval(shot, 60000); } else streamStart();
+// (his word of 8 December 2026, 12:47: the gold not reliably shown until a refresh. A page out of sight has its clock slowed
+//  by the browser, so its figures can stand old when it is shown again: it reads the server at once then)
+if (!STREAM) {
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { read(); shot(); } });
+  window.addEventListener("focus", function () { read(); });
+  window.addEventListener("pageshow", function () { read(); });
+}
+</script>
+</body>
+</html>
